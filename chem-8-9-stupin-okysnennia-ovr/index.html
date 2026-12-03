@@ -1,0 +1,537 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style>
+<title>Ступінь окиснення і ОВР</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one column on graph paper; three tabs (theory, problems, test); hydroxyl teal as the single accent */
+:root{
+  --paper:#f5f8f8; --grid:#e0e8e8; --ink:#13201f; --muted:#576867; --card:#ffffff; --line:#d1dcdb;
+  --oh:#0b7a74; --oh-bg:#def1ef;
+  --ok:#1f8f55; --ok-bg:#e3f5eb; --bad:#c9373a; --bad-bg:#fbe7e7; --warn-bg:#fff4dc; --warn:#9a6200;
+  --c-stru:#2f6fd6; --c-nom:#8a4fd8; --c-prop:#2f8f5b; --c-react:#d47a1f; --c-prod:#9a6329; --c-calc:#0b7a74;
+  --display:"Unbounded","Segoe UI",system-ui,sans-serif;
+  --body:"Manrope","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111716; --grid:#1b2423; --ink:#ecf3f2; --muted:#98a9a7; --card:#182120; --line:#2a3634;
+  --oh:#4fc6bd; --oh-bg:#143331;
+  --ok:#4fcf8a; --ok-bg:#15342a; --bad:#f07477; --bad-bg:#3a1c1f; --warn-bg:#3a2d12; --warn:#f2c46b;
+  --c-stru:#6aa0f5; --c-nom:#b48af2; --c-prop:#5fc28c; --c-react:#f0a35a; --c-prod:#d9a066; --c-calc:#4fc6bd; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111716; --grid:#1b2423; --ink:#ecf3f2; --muted:#98a9a7; --card:#182120; --line:#2a3634;
+  --oh:#4fc6bd; --oh-bg:#143331;
+  --ok:#4fcf8a; --ok-bg:#15342a; --bad:#f07477; --bad-bg:#3a1c1f; --warn-bg:#3a2d12; --warn:#f2c46b;
+  --c-stru:#6aa0f5; --c-nom:#b48af2; --c-prop:#5fc28c; --c-react:#f0a35a; --c-prod:#d9a066; --c-calc:#4fc6bd; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;min-height:100vh}
+.wrap{max-width:780px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,8vw,52px);line-height:1}
+h2{font-size:21px;line-height:1.25}
+h3{font-size:15px;margin-top:6px}
+p{margin:0;max-width:66ch}
+.eyebrow{font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:22px;box-shadow:5px 5px 0 var(--ink);min-width:0}
+.hint{font-size:13.5px;color:var(--muted)}
+.f{font-family:var(--mono);font-weight:500;font-size:.94em}
+sub,sup{font-size:.7em;line-height:0}
+.hl{color:var(--oh);font-weight:700}
+
+/* header + tabs */
+.head{display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.ohbadge{font:700 clamp(18px,4.4vw,24px)/1 var(--mono);color:var(--oh);border:2px solid var(--oh);border-radius:10px;padding:6px 10px;background:var(--oh-bg)}
+.tabs{display:flex;gap:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card);align-self:flex-start;max-width:100%}
+.tab{font:700 15px var(--body);color:var(--ink);background:transparent;border:0;border-right:2px solid var(--ink);padding:10px 20px;cursor:pointer}
+.tab:last-child{border-right:0}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--card)}
+.tab:focus-visible,.btn:focus-visible,.opt:focus-visible,.segb:focus-visible,.dot:focus-visible,.toc button:focus-visible{outline:3px solid var(--oh);outline-offset:2px}
+
+/* theory */
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc button,.segb{font:700 13.5px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.toc button:hover,.segb:hover{border-color:var(--ink)}
+.segb[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sec{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+.sec ul,.sec ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:66ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+.def{border:2px solid var(--oh);background:var(--oh-bg);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.def .big{font:700 clamp(24px,6vw,30px)/1.2 var(--mono);color:var(--ink)}
+.lbl{font:700 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sf{margin:0;border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.sf pre{margin:0;font:500 15px/1.25 var(--mono);overflow-x:auto}
+.sf figcaption{font-size:13px;color:var(--muted)}
+.tblw{overflow-x:auto;border:2px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper)}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+.example{border-left:4px solid var(--oh);padding:6px 0 6px 14px}
+.note{border:2px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.warn{background:var(--warn-bg);color:var(--ink);border:2px solid var(--warn);border-radius:12px;padding:12px 16px;font-size:15px}
+.warn b{color:var(--warn)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(92px,150px) 1fr;gap:10px;align-items:center;font-size:14px}
+.bar .tr{position:relative;height:22px;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar .tr i{position:absolute;inset:0 auto 0 0;background:var(--muted);border-radius:5px 0 0 5px}
+.bar.hot .tr i{background:var(--oh)}
+.bar .tr span{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:700 12.5px var(--mono);font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:minmax(92px,150px) 1fr;gap:10px;font:500 11.5px var(--mono);color:var(--muted)}
+.axis div{display:flex;justify-content:space-between}
+.rx{display:grid;grid-template-columns:1fr;gap:10px}
+.rxi{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.rxn{font-weight:700;font-size:14.5px}
+.eq{font-family:var(--mono);font-weight:500;font-size:15px;line-height:1.9;overflow-wrap:anywhere}
+.arr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:-2px;margin:0 3px}
+.arr small{font:500 10.5px var(--mono);color:var(--muted);white-space:nowrap}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.use{border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.use b{display:block;margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 14px var(--mono);border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}
+
+/* tasks */
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.task{display:flex;flex-direction:column;gap:14px}
+.tline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:7px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.tag::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.count{font:700 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.q{font-size:18px;font-weight:700;line-height:1.5}
+.q .f{font-size:.95em}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;font:500 16px/1.45 var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;width:100%}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .k{font:700 13px var(--mono);border:2px solid currentColor;border-radius:6px;min-width:26px;height:26px;display:grid;place-items:center;color:var(--muted);flex-shrink:0}
+.opt:disabled{cursor:default}
+.opt.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)} .opt.sel .k{color:var(--card);background:var(--ink);border-color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)} .opt.ok .k{color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)} .opt.bad .k{color:var(--bad)}
+.inrow{display:flex;align-items:stretch;max-width:360px;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.inrow:focus-within{border-color:var(--ink)}
+.inrow input{flex:1;min-width:0;font:500 17px var(--mono);color:var(--ink);background:transparent;border:0;padding:11px 14px;outline:none}
+.unit{display:grid;place-items:center;padding:0 14px;font:700 14px var(--mono);color:var(--muted);border-left:2px solid var(--line)}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.field input{font:500 16px var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:11px 14px;width:100%}
+.field input:focus{outline:none;border-color:var(--ink)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+.rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:15px;color:var(--muted)}
+.fb{border-left:4px solid var(--ink);padding:4px 0 4px 14px;font-size:15.5px}
+.fb.ok{border-color:var(--ok)} .fb.ok b{color:var(--ok)}
+.fb.bad{border-color:var(--bad)} .fb.bad b{color:var(--bad)}
+.solbox{border:2px dashed var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15.5px}
+.steps li::marker{font:700 13px var(--mono);color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:700 15.5px var(--body);border:2px solid var(--ink);background:var(--ink);color:var(--card);border-radius:10px;padding:10px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--muted);transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--muted)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--muted)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.err{color:var(--bad);font-weight:700;font-size:14.5px}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);background:var(--card);font:700 13px var(--mono);color:var(--muted);cursor:pointer;font-variant-numeric:tabular-nums}
+.dot.done{background:var(--oh-bg);border-color:var(--oh);color:var(--ink)}
+.dot.cur{border-color:var(--ink);color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.score{display:flex;align-items:baseline;gap:12px}
+.score .big{font:700 clamp(58px,15vw,84px)/1 var(--display)}
+.score .of{font:700 20px var(--mono);color:var(--muted)}
+.send{font-weight:700;font-size:14.5px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.send.ok{color:var(--ok)} .send.fail{color:var(--bad)} .send.wait{color:var(--muted)}
+.review{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.review li{display:grid;grid-template-columns:26px 1fr;gap:10px;border:2px solid var(--line);border-radius:10px;padding:10px 14px}
+.review li.bad{border-color:var(--bad)}
+.review .m{font:700 16px var(--mono)}
+.review li.ok .m{color:var(--ok)} .review li.bad .m{color:var(--bad)}
+.review .rb{display:flex;flex-direction:column;gap:3px;font-size:15px;min-width:0}
+.review .yours{color:var(--bad)} .review .right{color:var(--ok)}
+.review .why{margin-top:4px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:2px}
+footer{font-size:13px;color:var(--muted);text-align:center}
+
+/* чернетка (signature_pad) */
+.draft-fab{position:fixed;z-index:40;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  font:700 15px var(--body);display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--oh);color:#fff;border-radius:999px;padding:11px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.draft-fab svg{width:18px;height:18px}
+.draft-fab:focus-visible,.dt:focus-visible{outline:3px solid var(--oh);outline-offset:2px}
+.draft{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--card);border-left:2px solid var(--ink);box-shadow:-6px 0 0 rgba(0,0,0,.08);
+  display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.draft-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid var(--line)}
+.draft-bar .ttl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.draft-bar .sp{flex:1}
+.dt svg{width:17px;height:17px}
+.draft-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dt{font:700 13.5px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:9px;min-width:36px;height:36px;padding:0 10px;cursor:pointer;display:inline-grid;place-items:center}
+.dt[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dt i{display:block;width:16px;height:16px;border-radius:50%}
+.dt.warn{border-color:var(--bad);color:var(--bad)}
+.draft-area{position:relative;flex:1;min-height:0;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.draft-area canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.draft-msg{position:absolute;inset:auto 16px 16px 16px;background:var(--card);border:2px solid var(--bad);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.draft-hint{position:absolute;left:12px;bottom:14px;font-size:12.5px;color:var(--muted);pointer-events:none}
+
+.zoombar{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:3px;z-index:2}
+.zoombar .dt{min-width:32px;height:32px;border:0}
+.zoombar .zl{font:700 12.5px var(--mono);font-variant-numeric:tabular-nums;min-width:52px}
+.draft-area.hand canvas{cursor:grab}
+.draft-area.panning canvas{cursor:grabbing}
+@media (max-width:700px){
+  .draft{top:auto;left:0;width:auto;height:60vh;border-left:0;border-top:2px solid var(--ink);border-radius:16px 16px 0 0;box-shadow:0 -6px 0 rgba(0,0,0,.08);padding-left:env(safe-area-inset-left,0px)}
+  body.draft-on .wrap{padding-bottom:62vh}
+}
+@media (min-width:701px){ body.draft-on{padding-right:460px} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+.sog{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:520px}
+.sog .opt{justify-content:center;font:700 17px var(--mono);padding:10px 4px}
+.eqb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;font:700 19px var(--mono)}
+.eqb .sp{display:inline-flex;align-items:center;gap:4px}
+.eqb .op{color:var(--muted);padding:0 2px}
+.stepper{display:inline-flex;flex-direction:column;align-items:center;border:2px solid var(--ink);border-radius:10px;overflow:hidden;line-height:1}
+.stepper button{font:700 14px var(--mono);width:34px;height:22px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.stepper button:disabled{opacity:.3;cursor:default}
+.stepper span{font:700 18px var(--mono);padding:2px 0;min-width:34px;text-align:center;background:var(--oh-bg);color:var(--oh)}
+.stepper span.one{color:var(--muted);background:transparent}
+.cnt{border-collapse:collapse;font:600 15px var(--mono)}
+.cnt th,.cnt td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:center}
+.cnt th{font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cnt td.okc{color:var(--ok)}
+.cnt td.badc{color:var(--bad)}
+.soform{font:700 clamp(24px,6vw,32px)/1.6 var(--mono);display:flex;flex-wrap:wrap;gap:2px;align-items:flex-end}
+.soform .at{display:inline-flex;flex-direction:column;align-items:center}
+.soform .at small{font:700 14px var(--mono);color:var(--oh);min-height:18px}
+.ctrl select{font:600 15px var(--body);padding:9px 10px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+.bal{font:600 15px/1.7 var(--mono);background:var(--paper);border-radius:10px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+.mn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mn>div{border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.mn b{display:block;font-family:var(--display,inherit)}
+@media (max-width:560px){.sog{grid-template-columns:repeat(4,minmax(0,1fr))}.mn{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Хімія · 8–9 клас · Окисно-відновні реакції</div>
+    <div class="brand"><h1>Ступінь окиснення і ОВР</h1><span class="ohbadge" aria-hidden="true">S<sup>+6</sup></span></div>
+    <nav class="tabs" role="tablist" aria-label="Розділи">
+      <button class="tab" role="tab" data-v="teoriya" aria-selected="true">Теорія</button>
+      <button class="tab" role="tab" data-v="zadachi" aria-selected="false">Задачі</button>
+      <button class="tab" role="tab" data-v="test" aria-selected="false">Тест</button>
+    </nav>
+  </header>
+
+  <section id="v-teoriya" class="stack">
+    <div class="card sec">
+      <h2>1. Що таке ступінь окиснення</h2>
+      <div class="def"><span class="lbl">Означення</span><span><b>Ступінь окиснення</b> — умовний заряд атома в сполуці, обчислений так, ніби всі зв'язки в ній йонні.</span></div>
+      <p>Записують над символом зі знаком попереду: S<sup>+6</sup>, O<sup>−2</sup>, Fe<sup>+3</sup>. На відміну від валентності, ступінь окиснення має <b>знак</b> і може дорівнювати нулю.</p>
+      <div class="tblw"><table>
+        <tr><th>Речовина</th><th>Валентність N</th><th>Ступінь окиснення N</th></tr>
+        <tr><td class="f">N₂</td><td>III</td><td>0</td></tr>
+        <tr><td class="f">NH₃</td><td>III</td><td>−3</td></tr>
+        <tr><td class="f">HNO₃</td><td>IV</td><td>+5</td></tr>
+      </table></div>
+    </div>
+
+    <div class="card sec">
+      <h2>2. Правила</h2>
+      <ol class="steps">
+        <li>У простих речовинах ступінь окиснення <b>0</b>: Fe, O₂, Cl₂, N₂.</li>
+        <li>Гідроген зазвичай <b>+1</b> (виняток — гідриди металів: CaH₂, NaH, там −1).</li>
+        <li>Оксиген зазвичай <b>−2</b> (винятки: H₂O₂ — −1, OF₂ — +2).</li>
+        <li>Флуор завжди <b>−1</b>. Метали — завжди позитивні: IA група +1, IIA +2, Al +3, Zn +2, Ag +1.</li>
+        <li><b>Сума</b> ступенів окиснення всіх атомів у молекулі дорівнює 0, а в йоні — його заряду.</li>
+      </ol>
+      <div class="example"><b>Приклад: ступінь окиснення Сульфуру в H₂SO₄</b>
+        <ol class="steps"><li>H — +1, O — −2, S — x.</li><li>2·(+1) + x + 4·(−2) = 0 → 2 + x − 8 = 0 → <b>x = +6</b>.</li></ol></div>
+      <div class="example"><b>Приклад: Хром у K₂Cr₂O₇</b>
+        <ol class="steps"><li>2·(+1) + 2x + 7·(−2) = 0 → 2x = 12 → <b>x = +6</b>. Атомів Cr два — не забудь поділити!</li></ol></div>
+    </div>
+
+    <div class="card sec">
+      <h2>Калькулятор: ступені окиснення у формулі</h2>
+      <div class="ctrl"><select id="calcSel" aria-label="Формула"></select></div>
+      <div id="calcOut" class="stack"></div>
+    </div>
+
+    <div class="card sec">
+      <h2>3. Окисно-відновні реакції</h2>
+      <div class="def"><span class="lbl">Означення</span><span><b>Окисно-відновні реакції (ОВР)</b> — реакції, у яких змінюються ступені окиснення атомів. Електрони переходять від одних атомів до інших.</span></div>
+      <div class="mn">
+        <div><b>Окиснення</b>атом <b style="display:inline">віддає</b> електрони, ступінь окиснення <b style="display:inline">зростає</b>: Fe<sup>0</sup> − 2e⁻ → Fe<sup>+2</sup></div>
+        <div><b>Відновлення</b>атом <b style="display:inline">приймає</b> електрони, ступінь окиснення <b style="display:inline">зменшується</b>: Cu<sup>+2</sup> + 2e⁻ → Cu<sup>0</sup></div>
+        <div><b>Відновник</b>речовина, яка віддає електрони. Сама <b style="display:inline">окиснюється</b>.</div>
+        <div><b>Окисник</b>речовина, яка приймає електрони. Сама <b style="display:inline">відновлюється</b>.</div>
+      </div>
+      <p class="note">Як запам'ятати: <b>«Відновник — Віддає»</b> (дві букви В). Окисник, навпаки, «забирає».</p>
+      <p>Реакції обміну (нейтралізація, утворення осаду) — <b>не</b> ОВР: ступені окиснення там не змінюються. Реакції, де є проста речовина (Zn, O₂, H₂, Cl₂…), — майже завжди ОВР.</p>
+    </div>
+
+    <div class="card sec">
+      <h2>4. Електронний баланс</h2>
+      <ol class="steps">
+        <li>Визнач ступені окиснення й знайди елементи, у яких вони змінились.</li>
+        <li>Запиши процеси окиснення й відновлення, порахуй електрони.</li>
+        <li>Знайди НСК кількостей електронів і додаткові множники.</li>
+        <li>Постав множники як коефіцієнти, потім зрівняй решту атомів.</li>
+      </ol>
+      <div class="example"><b>Приклад: Al + O₂ → Al₂O₃</b>
+        <div class="bal">Al<sup>0</sup> − 3e⁻ → Al<sup>+3</sup> &nbsp;│ ×4 &nbsp;— відновник, окиснення<br>O₂<sup>0</sup> + 4e⁻ → 2O<sup>−2</sup> &nbsp;│ ×3 &nbsp;— окисник, відновлення</div>
+        <p>НСК(3, 4) = 12 → <b class="f">4Al + 3O₂ → 2Al₂O₃</b></p></div>
+      <div class="example"><b>Приклад: Fe₂O₃ + H₂ → Fe + H₂O</b>
+        <div class="bal">Fe<sup>+3</sup> + 3e⁻ → Fe<sup>0</sup> &nbsp;│ ×2 &nbsp;— окисник<br>H₂<sup>0</sup> − 2e⁻ → 2H<sup>+1</sup> &nbsp;│ ×3 &nbsp;— відновник</div>
+        <p><b class="f">Fe₂O₃ + 3H₂ → 2Fe + 3H₂O</b></p></div>
+    </div>
+  </section>
+
+  <section id="v-zadachi" class="stack" hidden>
+    <div class="card stack"><div class="seg" id="pseg"></div><div class="hint" id="pstat"></div></div>
+    <div class="card task" id="ptask"></div>
+  </section>
+  <section id="v-test" class="stack" hidden></section>
+  <footer>Хімія з Артуром Валентиновичем · NovaШкола</footer>
+</div>
+
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwJt0FC8AbiZQi9ZByBeCdRuD8BOnVZMpK2fuoZ2KJNqt8k7bayhczqiv_50-ftWhumeA/exec';
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+const plain = h => { const d = document.createElement('div'); d.innerHTML = h.replace(/<sup>(.*?)<\/sup>/g, '($1)'); return d.textContent.replace(/\s+/g, ' ').trim(); };
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const fH = f => String(f).replace(/(\d+)/g, '<sub>$1</sub>');
+const SUBD = '₀₁₂₃₄₅₆₇₈₉', fU = f => String(f).replace(/\d/g, d => SUBD[d]);
+const sg = s => s > 0 ? '+' + s : s < 0 ? '−' + -s : '0';
+const sup = s => `<sup>${sg(s)}</sup>`;
+const LETTERS = 'АБВГ';
+function parse(f) { let i = 0; const g = () => { const m = {}; while (i < f.length && f[i] !== ')') { let sub; if (f[i] === '(') { i++; sub = g(); i++; } else { const s = /^[A-Z][a-z]?/.exec(f.slice(i))[0]; i += s.length; sub = { [s]:1 }; } const d = /^\d+/.exec(f.slice(i)); const k = d ? +d[0] : 1; if (d) i += d[0].length; for (const x in sub) m[x] = (m[x] || 0) + sub[x] * k; } return m; }; return g(); }
+
+/* формула → ступені окиснення всіх елементів */
+const SO = {
+ 'H2SO4':{ H:1, S:6, O:-2 }, 'SO2':{ S:4, O:-2 }, 'SO3':{ S:6, O:-2 }, 'H2S':{ H:1, S:-2 }, 'Na2SO3':{ Na:1, S:4, O:-2 }, 'K2S':{ K:1, S:-2 }, 'Al2(SO4)3':{ Al:3, S:6, O:-2 },
+ 'HNO3':{ H:1, N:5, O:-2 }, 'NO2':{ N:4, O:-2 }, 'NO':{ N:2, O:-2 }, 'N2O':{ N:1, O:-2 }, 'N2O3':{ N:3, O:-2 }, 'N2O5':{ N:5, O:-2 }, 'NH3':{ N:-3, H:1 }, 'NH4Cl':{ N:-3, H:1, Cl:-1 }, 'KNO2':{ K:1, N:3, O:-2 },
+ 'KMnO4':{ K:1, Mn:7, O:-2 }, 'MnO2':{ Mn:4, O:-2 }, 'K2MnO4':{ K:1, Mn:6, O:-2 }, 'MnCl2':{ Mn:2, Cl:-1 }, 'Mn2O7':{ Mn:7, O:-2 },
+ 'K2Cr2O7':{ K:1, Cr:6, O:-2 }, 'Cr2O3':{ Cr:3, O:-2 }, 'K2CrO4':{ K:1, Cr:6, O:-2 }, 'CrO3':{ Cr:6, O:-2 },
+ 'H3PO4':{ H:1, P:5, O:-2 }, 'PH3':{ P:-3, H:1 }, 'P2O5':{ P:5, O:-2 }, 'P2O3':{ P:3, O:-2 }, 'Ca3(PO4)2':{ Ca:2, P:5, O:-2 },
+ 'CO':{ C:2, O:-2 }, 'CO2':{ C:4, O:-2 }, 'CH4':{ C:-4, H:1 }, 'Na2CO3':{ Na:1, C:4, O:-2 },
+ 'KClO3':{ K:1, Cl:5, O:-2 }, 'HClO':{ H:1, Cl:1, O:-2 }, 'HClO4':{ H:1, Cl:7, O:-2 }, 'Cl2O7':{ Cl:7, O:-2 }, 'NaCl':{ Na:1, Cl:-1 },
+ 'Fe2O3':{ Fe:3, O:-2 }, 'FeO':{ Fe:2, O:-2 }, 'FeCl3':{ Fe:3, Cl:-1 }, 'FeSO4':{ Fe:2, S:6, O:-2 }, 'Fe(OH)3':{ Fe:3, O:-2, H:1 },
+ 'Cu2O':{ Cu:1, O:-2 }, 'CuO':{ Cu:2, O:-2 }, 'CuSO4':{ Cu:2, S:6, O:-2 }, 'SiO2':{ Si:4, O:-2 }, 'H2SiO3':{ H:1, Si:4, O:-2 },
+ 'H2O2':{ H:1, O:-1 }, 'CaH2':{ Ca:2, H:-1 }, 'OF2':{ O:2, F:-1 }, 'O2':{ O:0 }, 'N2':{ N:0 }, 'Cl2':{ Cl:0 }, 'Fe':{ Fe:0 }, 'S':{ S:0 },
+};
+const SPECIAL = new Set(['H2O2', 'CaH2', 'OF2']);
+const EN = { H:'Гідрогену', O:'Оксигену', S:'Сульфуру', N:'Нітрогену', Mn:'Мангану', Cr:'Хрому', P:'Фосфору', C:'Карбону', Cl:'Хлору', Fe:'Феруму', Cu:'Купруму', Si:'Силіцію', Na:'Натрію', K:'Калію', Al:'Алюмінію', Ca:'Кальцію', F:'Флуору' };
+
+/* калькулятор */
+(function () {
+  const sel = $('calcSel'); sel.innerHTML = Object.keys(SO).map(f => `<option value="${f}">${fU(f)}</option>`).join(''); sel.value = 'K2Cr2O7';
+  const draw = () => { const f = sel.value; $('calcOut').innerHTML = soSolution(f, null, true); };
+  sel.onchange = draw; draw();
+})();
+function soSolution(f, target, full) {
+  const st = SO[f], m = parse(f), els = Object.keys(m);
+  const atoms = `<div class="soform">${els.map(e => `<span class="at"><small>${sg(st[e])}</small><span>${e}${m[e] > 1 ? `<sub style="font-size:.6em">${m[e]}</sub>` : ''}</span></span>`).join('')}</div>`;
+  if (els.length === 1) return (full ? atoms : '') + `<p>Проста речовина — ступінь окиснення 0.</p>`;
+  const t = target || els.find(e => !['H', 'O', 'K', 'Na', 'Ca', 'Al', 'F', 'Cl'].includes(e) || (e === 'Cl' && st.Cl > 0)) || els[0];
+  const known = els.filter(e => e !== t);
+  const eq = els.map(e => e === t ? (m[e] > 1 ? m[e] + 'x' : 'x') : `${m[e]}·(${sg(st[e])})`).join(' + ') + ' = 0';
+  const sumKnown = known.reduce((s, e) => s + m[e] * st[e], 0);
+  return (full ? atoms : '') + `<ol class="steps"><li>Відомі: ${known.map(e => `${e} = ${sg(st[e])}`).join(', ')}${SPECIAL.has(f) ? ' (тут виняток!)' : ''}; ${t} = x.</li><li>${eq}</li>
+    <li>${m[t] > 1 ? m[t] + 'x' : 'x'} = ${-sumKnown} → x = <b>${sg(st[t])}</b></li></ol>`;
+}
+
+/* ОВР: [реагенти, продукти, коефіцієнти, рівень, баланс, відновник, окисник, процеси] */
+const RX = [
+ [['Al', 'O2'], ['Al2O3'], [4, 3, 2], 1, ['Al⁰ − 3e⁻ → Al⁺³ │×4', 'O₂⁰ + 4e⁻ → 2O⁻² │×3'], 'Al', 'O2'],
+ [['Fe', 'Cl2'], ['FeCl3'], [2, 3, 2], 1, ['Fe⁰ − 3e⁻ → Fe⁺³ │×2', 'Cl₂⁰ + 2e⁻ → 2Cl⁻¹ │×3'], 'Fe', 'Cl2'],
+ [['H2', 'O2'], ['H2O'], [2, 1, 2], 1, ['H₂⁰ − 2e⁻ → 2H⁺¹ │×2', 'O₂⁰ + 4e⁻ → 2O⁻² │×1'], 'H2', 'O2'],
+ [['Zn', 'HCl'], ['ZnCl2', 'H2'], [1, 2, 1, 1], 1, ['Zn⁰ − 2e⁻ → Zn⁺² │×1', '2H⁺¹ + 2e⁻ → H₂⁰ │×1'], 'Zn', 'HCl'],
+ [['Mg', 'O2'], ['MgO'], [2, 1, 2], 1, ['Mg⁰ − 2e⁻ → Mg⁺² │×2', 'O₂⁰ + 4e⁻ → 2O⁻² │×1'], 'Mg', 'O2'],
+ [['Cu', 'O2'], ['CuO'], [2, 1, 2], 1, ['Cu⁰ − 2e⁻ → Cu⁺² │×2', 'O₂⁰ + 4e⁻ → 2O⁻² │×1'], 'Cu', 'O2'],
+ [['Fe2O3', 'H2'], ['Fe', 'H2O'], [1, 3, 2, 3], 2, ['Fe⁺³ + 3e⁻ → Fe⁰ │×2', 'H₂⁰ − 2e⁻ → 2H⁺¹ │×3'], 'H2', 'Fe2O3'],
+ [['CuO', 'H2'], ['Cu', 'H2O'], [1, 1, 1, 1], 1, ['Cu⁺² + 2e⁻ → Cu⁰ │×1', 'H₂⁰ − 2e⁻ → 2H⁺¹ │×1'], 'H2', 'CuO'],
+ [['P', 'O2'], ['P2O5'], [4, 5, 2], 2, ['P⁰ − 5e⁻ → P⁺⁵ │×4', 'O₂⁰ + 4e⁻ → 2O⁻² │×5'], 'P', 'O2'],
+ [['NH3', 'O2'], ['N2', 'H2O'], [4, 3, 2, 6], 2, ['2N⁻³ − 6e⁻ → N₂⁰ │×2', 'O₂⁰ + 4e⁻ → 2O⁻² │×3'], 'NH3', 'O2'],
+ [['Na', 'H2O'], ['NaOH', 'H2'], [2, 2, 2, 1], 1, ['Na⁰ − 1e⁻ → Na⁺¹ │×2', '2H⁺¹ + 2e⁻ → H₂⁰ │×1'], 'Na', 'H2O'],
+ [['Fe', 'CuSO4'], ['FeSO4', 'Cu'], [1, 1, 1, 1], 1, ['Fe⁰ − 2e⁻ → Fe⁺² │×1', 'Cu⁺² + 2e⁻ → Cu⁰ │×1'], 'Fe', 'CuSO4'],
+ [['H2S', 'O2'], ['SO2', 'H2O'], [2, 3, 2, 2], 2, ['S⁻² − 6e⁻ → S⁺⁴ │×2', 'O₂⁰ + 4e⁻ → 2O⁻² │×3'], 'H2S', 'O2'],
+ [['Mg', 'CO2'], ['MgO', 'C'], [2, 1, 2, 1], 2, ['Mg⁰ − 2e⁻ → Mg⁺² │×2', 'C⁺⁴ + 4e⁻ → C⁰ │×1'], 'Mg', 'CO2'],
+ [['Fe2O3', 'CO'], ['Fe', 'CO2'], [1, 3, 2, 3], 2, ['Fe⁺³ + 3e⁻ → Fe⁰ │×2', 'C⁺² − 2e⁻ → C⁺⁴ │×3'], 'CO', 'Fe2O3'],
+ [['Al', 'CuCl2'], ['AlCl3', 'Cu'], [2, 3, 2, 3], 2, ['Al⁰ − 3e⁻ → Al⁺³ │×2', 'Cu⁺² + 2e⁻ → Cu⁰ │×3'], 'Al', 'CuCl2'],
+ [['Cl2', 'KI'], ['KCl', 'I2'], [1, 2, 2, 1], 2, ['2I⁻¹ − 2e⁻ → I₂⁰ │×1', 'Cl₂⁰ + 2e⁻ → 2Cl⁻¹ │×1'], 'KI', 'Cl2'],
+ [['Cu', 'HNO3'], ['Cu(NO3)2', 'NO2', 'H2O'], [1, 4, 1, 2, 2], 3, ['Cu⁰ − 2e⁻ → Cu⁺² │×1', 'N⁺⁵ + 1e⁻ → N⁺⁴ │×2'], 'Cu', 'HNO3'],
+ [['Cu', 'H2SO4'], ['CuSO4', 'SO2', 'H2O'], [1, 2, 1, 1, 2], 3, ['Cu⁰ − 2e⁻ → Cu⁺² │×1', 'S⁺⁶ + 2e⁻ → S⁺⁴ │×1'], 'Cu', 'H2SO4'],
+ [['MnO2', 'HCl'], ['MnCl2', 'Cl2', 'H2O'], [1, 4, 1, 1, 2], 3, ['Mn⁺⁴ + 2e⁻ → Mn⁺² │×1', '2Cl⁻¹ − 2e⁻ → Cl₂⁰ │×1'], 'HCl', 'MnO2'],
+ [['C', 'HNO3'], ['CO2', 'NO2', 'H2O'], [1, 4, 1, 4, 2], 3, ['C⁰ − 4e⁻ → C⁺⁴ │×1', 'N⁺⁵ + 1e⁻ → N⁺⁴ │×4'], 'C', 'HNO3'],
+ [['NH3', 'O2'], ['NO', 'H2O'], [4, 5, 4, 6], 3, ['N⁻³ − 5e⁻ → N⁺² │×4', 'O₂⁰ + 4e⁻ → 2O⁻² │×5'], 'NH3', 'O2'],
+ [['KClO3'], ['KCl', 'O2'], [2, 2, 3], 3, ['Cl⁺⁵ + 6e⁻ → Cl⁻¹ │×2', '2O⁻² − 4e⁻ → O₂⁰ │×3'], null, null],
+];
+const NOT = ['NaOH + HCl → NaCl + H₂O', 'CaCO₃ → CaO + CO₂', 'CaO + H₂O → Ca(OH)₂', 'BaCl₂ + H₂SO₄ → BaSO₄ + 2HCl', 'SO₃ + H₂O → H₂SO₄', 'Cu(OH)₂ → CuO + H₂O', 'AgNO₃ + NaCl → AgCl + NaNO₃', 'CO₂ + Ca(OH)₂ → CaCO₃ + H₂O', 'CuSO₄ + 2NaOH → Cu(OH)₂ + Na₂SO₄', 'Na₂O + CO₂ → Na₂CO₃'];
+const eqo = r => ({ L:r[0], R:r[1], ans:r[2], lvl:r[3], bal:r[4], red:r[5], ox:r[6], all:[...r[0], ...r[1]] });
+const eqText = (eq, c) => eq.L.map((f, i) => (c && c[i] > 1 ? c[i] : '') + fU(f)).join(' + ') + ' → ' + eq.R.map((f, i) => (c && c[eq.L.length + i] > 1 ? c[eq.L.length + i] : '') + fU(f)).join(' + ');
+function counts(eq, c) { const L = {}, R = {}; eq.L.forEach((f, i) => { const m = parse(f); for (const x in m) L[x] = (L[x] || 0) + m[x] * c[i]; }); eq.R.forEach((f, i) => { const m = parse(f); for (const x in m) R[x] = (R[x] || 0) + m[x] * c[eq.L.length + i]; }); return { L, R, els:[...new Set([...Object.keys(L), ...Object.keys(R)])] }; }
+const balanced = (eq, c) => { const k = counts(eq, c); return k.els.every(e => k.L[e] === k.R[e]); };
+function balUI(eq, c, lock) {
+  const k = counts(eq, c);
+  const sp = (f, i) => `<span class="sp"><span class="stepper"><button data-c="${i}" data-d="1" aria-label="Більше" ${lock ? 'disabled' : ''}>▲</button><span class="${c[i] === 1 ? 'one' : ''}">${c[i]}</span><button data-c="${i}" data-d="-1" aria-label="Менше" ${lock || c[i] < 2 ? 'disabled' : ''}>▼</button></span>${fU(f)}</span>`;
+  return `<div class="eqb">${eq.L.map((f, i) => sp(f, i)).join('<span class="op">+</span>')}<span class="op">→</span>${eq.R.map((f, i) => sp(f, eq.L.length + i)).join('<span class="op">+</span>')}</div>
+    <table class="cnt"><tr><th>Елемент</th><th>Ліворуч</th><th>Праворуч</th></tr>${k.els.map(e => { const ok = k.L[e] === k.R[e]; return `<tr><td>${e}</td><td class="${ok ? 'okc' : 'badc'}">${k.L[e] || 0}</td><td class="${ok ? 'okc' : 'badc'}">${k.R[e] || 0}</td></tr>`; }).join('')}</table>`;
+}
+const wireBal = (box, c, re) => box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const i = +b.dataset.c; c[i] = Math.max(1, Math.min(12, c[i] + +b.dataset.d)); re(); });
+
+/* ---------- генератори ---------- */
+const KINDS = { so:{ n:'Ступінь окиснення', c:'var(--c-stru)' }, form:{ n:'Формула за ступенем', c:'var(--c-nom)' }, rec:{ n:'Чи це ОВР?', c:'var(--c-calc)' }, proc:{ n:'Окиснення / відновлення', c:'var(--c-prop)' }, role:{ n:'Окисник і відновник', c:'var(--c-react)' }, bal:{ n:'Електронний баланс', c:'var(--c-prod)' } };
+const SOB = [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7];
+function gSo() {
+  const f = pick(Object.keys(SO)), st = SO[f], els = Object.keys(st);
+  let e = SPECIAL.has(f) ? (f === 'CaH2' ? 'H' : 'O') : (els.length === 1 ? els[0] : pick(els.filter(x => !['H', 'O', 'K', 'Na', 'Ca'].includes(x)).concat(Math.random() < .15 && els.includes('O') ? ['O'] : [])) || els[0]);
+  return { k:'so', so:1, q:`Визнач ступінь окиснення ${EN[e]} у сполуці <b class="f">${fH(f)}</b>.`, ans:st[e], right:sg(st[e]), sol:[soSolution(f, e)] };
+}
+const OXF = { N:{ 1:'N2O', 2:'NO', 3:'N2O3', 4:'NO2', 5:'N2O5' }, S:{ 4:'SO2', 6:'SO3' }, P:{ 3:'P2O3', 5:'P2O5' }, Cl:{ 1:'Cl2O', 7:'Cl2O7' }, Mn:{ 2:'MnO', 4:'MnO2', 7:'Mn2O7' }, Cr:{ 2:'CrO', 3:'Cr2O3', 6:'CrO3' }, Fe:{ 2:'FeO', 3:'Fe2O3' }, Cu:{ 1:'Cu2O', 2:'CuO' }, C:{ 2:'CO', 4:'CO2' }, Pb:{ 2:'PbO', 4:'PbO2' } };
+const oxFor = (e, s) => s % 2 ? `${e}2O${s > 1 ? s : ''}` : `${e}O${s / 2 > 1 ? s / 2 : ''}`;
+function gForm() {
+  const e = pick(Object.keys(OXF)), s = +pick(Object.keys(OXF[e])), right = OXF[e][s];
+  const pool = shuffle([...new Set([1, 2, 3, 4, 5, 6, 7].filter(x => x !== s).map(x => oxFor(e, x)).concat([`${e}${s}O2`, `${e}O${s}`]))].filter(x => x !== right));
+  const o = shuffle([right, ...pool.slice(0, 3)]);
+  return { k:'form', q:`Яка формула оксиду, у якому ступінь окиснення ${EN[e] || e} дорівнює <b>${sg(s)}</b>?`, opts:o.map(fH), ri:o.indexOf(right), right:fH(right),
+    sol:[`Оксиген — −2. Сума має дорівнювати 0.`, `${fH(right)}: ${parse(right)[e]}·(${sg(s)}) + ${parse(right).O || 1}·(−2) = 0 ✓`] };
+}
+function gRec() {
+  const yes = Math.random() < .6;
+  if (yes) { const r = eqo(pick(RX)), o = shuffle([eqText(r, r.ans), ...shuffle(NOT).slice(0, 3)]); return { k:'rec', q:'Яка з реакцій є окисно-відновною?', opts:o, ri:o.indexOf(eqText(r, r.ans)), right:eqText(r, r.ans), sol:['Ступені окиснення змінюються: ' + r.bal.map(b => b.split('│')[0]).join('; ') + '.', 'Решта — реакції обміну, сполучення чи розкладу без зміни ступенів окиснення.'] }; }
+  const n = pick(NOT), rs = shuffle(RX).slice(0, 3).map(r => eqText(eqo(r), r[2])), o = shuffle([n, ...rs]);
+  return { k:'rec', q:'Яка з реакцій <b>НЕ</b> є окисно-відновною?', opts:o, ri:o.indexOf(n), right:n, sol:[`У реакції ${n} ступені окиснення всіх елементів не змінюються.`, 'В інших є прості речовини — ступені окиснення змінюються.'] };
+}
+const PR = [['S', 0, 4], ['S', 6, 4], ['S', -2, 6], ['N', -3, 0], ['N', 5, 2], ['N', 5, 4], ['Fe', 2, 3], ['Fe', 3, 0], ['Mn', 7, 2], ['Mn', 4, 2], ['Cl', 0, -1], ['Cl', -1, 0], ['Cu', 2, 0], ['Cu', 0, 2], ['C', 0, 4], ['C', 4, 0], ['Cr', 6, 3], ['Zn', 0, 2], ['Al', 0, 3], ['P', 0, 5], ['H', 1, 0], ['H', 0, 1]];
+function gProc() {
+  const [e, a, b] = pick(PR), n = Math.abs(b - a), ox = b > a;
+  const v = [[`окиснення, віддає ${n} e⁻`, ox], [`відновлення, приймає ${n} e⁻`, !ox], [`окиснення, приймає ${n} e⁻`, false], [`відновлення, віддає ${n} e⁻`, false]];
+  const right = v.find(x => x[1])[0], o = shuffle(v.map(x => x[0]));
+  return { k:'proc', q:`Процес <b class="f">${e}${sup(a)} → ${e}${sup(b)}</b> — це:`, opts:o, ri:o.indexOf(right), right,
+    sol:[`Ступінь окиснення ${b > a ? 'зростає' : 'зменшується'} на ${n}: ${sg(a)} → ${sg(b)}.`, `${ox ? 'Зростає → атом віддає електрони → окиснення.' : 'Зменшується → атом приймає електрони → відновлення.'}`] };
+}
+function gRole() {
+  const r = eqo(pick(RX.filter(x => x[5]))), want = Math.random() < .5 ? 'ox' : 'red';
+  const ans = r[want], sp = [...new Set([...r.L, ...r.R])].filter(x => x !== ans); for (const x of shuffle(['H2O', 'H2', 'O2', 'CO2', 'HCl'])) if (sp.length < 3 && !sp.includes(x) && x !== ans) sp.push(x); const o = shuffle(sp).slice(0, 3).concat([ans]);
+  const so = shuffle(o);
+  return { k:'role', q:`У реакції <b class="f">${eqText(r, r.ans)}</b> ${want === 'ox' ? '<b>окисником</b>' : '<b>відновником</b>'} є:`, opts:so.map(fH), ri:so.indexOf(ans), right:fH(ans),
+    sol:[r.bal.join('<br>'), `Відновник віддає електрони (${fH(r.red)}), окисник — приймає (${fH(r.ox)}).`] };
+}
+function gBal(lvl, test) { const r = eqo(pick(RX.filter(x => (!lvl || x[3] === lvl) && (!test || x[2].some(v => v > 1))))); return { k:'bal', eq:r, c:r.all.map(() => 1), q:'Розстав коефіцієнти методом електронного балансу.', right:eqText(r, r.ans), sol:[`<div class="bal">${r.bal.join('<br>')}</div>`, eqText(r, r.ans)] }; }
+const GEN = { so:gSo, form:gForm, rec:gRec, proc:gProc, role:gRole, bal:() => gBal() };
+
+const okOf = t => t.k === 'bal' ? balanced(t.eq, t.c) && t.c.reduce(gcd) === 1 : t.so ? t.a2 === t.ans : t.a2 === t.ri;
+const ansTxt = t => t.k === 'bal' ? eqText(t.eq, t.c) : t.a2 == null ? '—' : t.so ? sg(t.a2) : plain(t.opts[t.a2]);
+function ansUI(t) {
+  if (t.k === 'bal') return balUI(t.eq, t.c, t.lock);
+  if (t.so) return `<div class="sog">${SOB.map(v => `<button class="opt ${t.a2 === v ? 'sel' : ''}" data-v="${v}">${sg(v)}</button>`).join('')}</div>`;
+  return `<div class="opts">${t.opts.map((o, i) => `<button class="opt ${t.a2 === i ? 'sel' : ''}" data-i="${i}"><span class="k">${LETTERS[i]}</span><span class="f">${o}</span></button>`).join('')}</div>`;
+}
+
+/* ---------- практика ---------- */
+const P = { kind:'so', t:null, done:false, got:0, all:0 };
+$('pseg').innerHTML = Object.entries(KINDS).map(([k, v]) => `<button class="segb" data-k="${k}" aria-pressed="${k === 'so'}">${v.n}</button>`).join('');
+$('pseg').querySelectorAll('.segb').forEach(b => b.onclick = () => { P.kind = b.dataset.k; $('pseg').querySelectorAll('.segb').forEach(x => x.setAttribute('aria-pressed', x === b)); newP(); });
+function newP() { P.t = GEN[P.kind](); P.t.a2 = null; P.done = false; renderP(); }
+function renderP() {
+  const t = P.t, box = $('ptask'); $('pstat').textContent = `Правильно: ${P.got} з ${P.all}`;
+  box.style.setProperty('--c', KINDS[t.k].c);
+  box.innerHTML = `<div class="tline"><span class="tag">${KINDS[t.k].n}</span></div><div class="q">${t.q}</div>${ansUI(t)}
+    <div id="p-fb"></div><div class="actions">${t.k === 'bal' && !P.done ? '<button class="btn" id="p-check">Перевірити</button><button class="btn ghost" id="p-reset">Скинути</button>' : ''}<button class="btn ghost" id="p-next">Наступне завдання</button></div>`;
+  if (t.k === 'bal' && !P.done) { wireBal(box, t.c, renderP); $('p-check').onclick = check; $('p-reset').onclick = () => { t.c = t.eq.all.map(() => 1); renderP(); }; }
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (P.done) return; t.a2 = b.dataset.v != null ? +b.dataset.v : +b.dataset.i; check(); });
+  $('p-next').onclick = newP;
+  if (P.done) fb();
+}
+function check() {
+  const t = P.t; if (P.done) return;
+  if (t.k === 'bal' && !balanced(t.eq, t.c)) { $('p-fb').innerHTML = '<div class="fb bad"><b>Ще не зрівняно.</b> Склади електронний баланс — множники підкажуть коефіцієнти.</div>'; return; }
+  if (t.k === 'bal' && t.c.reduce(gcd) > 1) { $('p-fb').innerHTML = '<div class="fb bad"><b>Майже!</b> Коефіцієнти можна скоротити.</div>'; return; }
+  P.done = true; P.all++; if (okOf(t)) P.got++; t.lock = true; renderP();
+}
+function fb() {
+  const t = P.t, ok = okOf(t);
+  $('ptask').querySelectorAll('.opt').forEach(b => { b.disabled = true; const v = b.dataset.v != null ? +b.dataset.v : +b.dataset.i; if (v === (t.so ? t.ans : t.ri)) b.classList.add('ok'); else if (v === t.a2) b.classList.add('bad'); });
+  $('p-fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Правильно!' : 'Не зовсім.'}</b> ${ok ? '' : 'Правильно: <b class="f">' + t.right + '</b>'}</div>
+    <div class="solbox"><b>Розв'язання</b>${t.sol.map(s => `<div>${s}</div>`).join('')}</div>`;
+}
+
+/* ---------- тест ---------- */
+const T = { phase:'start', name:'', cls:'', tasks:[], i:0, sent:'' };
+try { T.name = localStorage.getItem('nova_name') || ''; } catch (e) {}
+function makeTest() {
+  const out = [], seen = new Set(), add = t => { const s = t.q + (t.eq ? eqText(t.eq) : ''); if (seen.has(s)) return false; seen.add(s); t.a2 = null; out.push(t); return true; };
+  [['so', 5], ['form', 2], ['rec', 2], ['proc', 2], ['role', 2]].forEach(([k, n]) => { let g = 0; while (n > 0 && g++ < 100) if (add(GEN[k]())) n--; });
+  [1, 2].forEach(l => { let g = 0; while (g++ < 50 && !add(gBal(l, true))); });
+  return out;
+}
+function renderTest() {
+  const v = $('v-test');
+  if (T.phase === 'start') {
+    v.innerHTML = `<div class="card stack"><div><div class="eyebrow">15 завдань · 15 балів</div><h2 style="margin-top:4px">Тест: ступінь окиснення і ОВР</h2></div>
+      <p>Ступені окиснення у формулах, формули оксидів, розпізнавання ОВР, окисник і відновник, електронний баланс. Результат прийде вчителю.</p>
+      <div class="row"><label class="field">Ім'я та прізвище<input id="t-name" value="${esc(T.name)}" autocomplete="name"></label><label class="field">Клас<input id="t-cls" value="${esc(T.cls)}" inputmode="numeric"></label></div>
+      <div class="err" id="t-err"></div><div class="actions"><button class="btn" id="t-go">Почати тест</button></div></div>`;
+    $('t-go').onclick = () => { T.name = $('t-name').value.trim(); T.cls = $('t-cls').value.trim();
+      if (!T.name) { $('t-err').textContent = "Впиши ім'я та прізвище."; return; }
+      try { localStorage.setItem('nova_name', T.name); } catch (e) {}
+      T.tasks = makeTest(); T.i = 0; T.phase = 'run'; T.sent = ''; renderTest(); window.scrollTo({ top:0 }); };
+    return;
+  }
+  if (T.phase === 'run') {
+    const t = T.tasks[T.i], N = T.tasks.length, last = T.i === N - 1;
+    const done = x => x.k === 'bal' ? x.touched : x.a2 != null;
+    v.innerHTML = `<div class="dots">${T.tasks.map((x, j) => `<button class="dot ${done(x) ? 'done' : ''} ${j === T.i ? 'cur' : ''}" data-j="${j}">${j + 1}</button>`).join('')}</div>
+      <div class="card task" style="--c:${KINDS[t.k].c}"><div class="tline"><span class="tag">${KINDS[t.k].n}</span><span class="count">${T.i + 1} / ${N}</span></div>
+      <div class="q">${t.q}</div>${ansUI(t)}
+      <div class="actions"><button class="btn ghost" id="t-prev" ${T.i ? '' : 'disabled'}>Назад</button>${last ? '<button class="btn" id="t-fin">Завершити тест</button>' : '<button class="btn" id="t-next">Далі</button>'}</div></div>`;
+    v.querySelectorAll('.dot').forEach(b => b.onclick = () => { T.i = +b.dataset.j; renderTest(); });
+    if (t.k === 'bal') wireBal(v, t.c, () => { t.touched = true; renderTest(); });
+    v.querySelectorAll('.opt').forEach(b => b.onclick = () => { t.a2 = b.dataset.v != null ? +b.dataset.v : +b.dataset.i; if (!last) T.i++; renderTest(); });
+    $('t-prev').onclick = () => { T.i--; renderTest(); };
+    if ($('t-next')) $('t-next').onclick = () => { T.i++; renderTest(); };
+    if ($('t-fin')) $('t-fin').onclick = () => { T.phase = 'done'; renderTest(); send(); window.scrollTo({ top:0 }); };
+    return;
+  }
+  const got = T.tasks.filter(okOf).length, N = T.tasks.length, mark = Math.max(1, Math.round(got / N * 12));
+  v.innerHTML = `<div class="card stack"><div class="eyebrow">${esc(T.name)}${T.cls ? ' · ' + esc(T.cls) + ' клас' : ''}</div><div class="score"><span class="big">${mark}</span><span class="of">з 12</span></div>
+    <div class="hint">Правильно ${got} з ${N}</div><div class="send ${T.sent || 'wait'}">${T.sent === 'ok' ? 'Результат надіслано вчителю.' : T.sent === 'fail' ? 'Не вдалося надіслати. <button class="btn ghost" id="t-resend">Ще раз</button>' : 'Надсилаю результат…'}</div>
+    <div class="actions"><button class="btn ghost" id="t-again">Пройти ще раз</button></div></div>
+    <div class="card stack"><h2>Розбір</h2><ol class="review">${T.tasks.map((t, i) => { const ok = okOf(t);
+      return `<li class="${ok ? 'ok' : 'bad'}"><span class="m">${ok ? '✓' : '✗'}</span><div class="rb"><b>${i + 1}.</b> ${t.k === 'bal' ? 'Електронний баланс: ' + eqText(t.eq) : t.q}${ok ? '' : `<div class="yours">Твоя відповідь: ${esc(ansTxt(t))}</div><div class="why">Правильно: <b class="f">${t.right}</b>${t.sol.map(s => `<div>${s}</div>`).join('')}</div>`}</div></li>`; }).join('')}</ol></div>`;
+  if ($('t-resend')) $('t-resend').onclick = send;
+  $('t-again').onclick = () => { T.phase = 'start'; renderTest(); };
+}
+function send() {
+  const got = T.tasks.filter(okOf).length, N = T.tasks.length;
+  const details = T.tasks.map((t, i) => { const ok = okOf(t), q = t.k === 'bal' ? 'Електронний баланс: ' + eqText(t.eq) : plain(t.q);
+    return `${ok ? '✓' : '✗'} ${i + 1}. [${KINDS[t.k].n}] ${q}${ok ? '' : `\n     відповів: «${ansTxt(t)}» → правильно: «${plain(t.right)}»`}`; }).join('\n');
+  T.sent = 'wait';
+  fetch(SHEET_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+    body: JSON.stringify({ name:T.name, cls:T.cls, topic:'Ступінь окиснення. ОВР', score:`${got}/${N}`, mark:Math.max(1, Math.round(got / N * 12)), details }) })
+    .then(() => { T.sent = 'ok'; if (T.phase === 'done') renderTest(); }).catch(() => { T.sent = 'fail'; if (T.phase === 'done') renderTest(); });
+}
+
+/* ---------- вкладки ---------- */
+const VIEWS = ['teoriya', 'zadachi', 'test'];
+function showV(v) { if (!VIEWS.includes(v)) v = 'teoriya'; VIEWS.forEach(x => $('v-' + x).hidden = x !== v);
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  if (v === 'zadachi' && !P.t) newP(); if (v === 'test' && T.phase === 'start') renderTest(); }
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { showV(b.dataset.v); try { history.replaceState(null, '', '#' + b.dataset.v); } catch (e) {} window.scrollTo({ top:0 }); });
+window.addEventListener('hashchange', () => showV(location.hash.slice(1)));
+showV(location.hash.slice(1));
+</script>
+
+</html>
