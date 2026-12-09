@@ -1,0 +1,752 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style>
+<title>Електронні конфігурації</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one column on graph paper; three tabs (theory, problems, test); hydroxyl teal as the single accent */
+:root{
+  --paper:#f5f8f8; --grid:#e0e8e8; --ink:#13201f; --muted:#576867; --card:#ffffff; --line:#d1dcdb;
+  --oh:#0b7a74; --oh-bg:#def1ef;
+  --ok:#1f8f55; --ok-bg:#e3f5eb; --bad:#c9373a; --bad-bg:#fbe7e7; --warn-bg:#fff4dc; --warn:#9a6200;
+  --c-stru:#2f6fd6; --c-nom:#8a4fd8; --c-prop:#2f8f5b; --c-react:#d47a1f; --c-prod:#9a6329; --c-calc:#0b7a74;
+  --display:"Unbounded","Segoe UI",system-ui,sans-serif;
+  --body:"Manrope","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111716; --grid:#1b2423; --ink:#ecf3f2; --muted:#98a9a7; --card:#182120; --line:#2a3634;
+  --oh:#4fc6bd; --oh-bg:#143331;
+  --ok:#4fcf8a; --ok-bg:#15342a; --bad:#f07477; --bad-bg:#3a1c1f; --warn-bg:#3a2d12; --warn:#f2c46b;
+  --c-stru:#6aa0f5; --c-nom:#b48af2; --c-prop:#5fc28c; --c-react:#f0a35a; --c-prod:#d9a066; --c-calc:#4fc6bd; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111716; --grid:#1b2423; --ink:#ecf3f2; --muted:#98a9a7; --card:#182120; --line:#2a3634;
+  --oh:#4fc6bd; --oh-bg:#143331;
+  --ok:#4fcf8a; --ok-bg:#15342a; --bad:#f07477; --bad-bg:#3a1c1f; --warn-bg:#3a2d12; --warn:#f2c46b;
+  --c-stru:#6aa0f5; --c-nom:#b48af2; --c-prop:#5fc28c; --c-react:#f0a35a; --c-prod:#d9a066; --c-calc:#4fc6bd; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;min-height:100vh}
+.wrap{max-width:780px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,8vw,52px);line-height:1}
+h2{font-size:21px;line-height:1.25}
+h3{font-size:15px;margin-top:6px}
+p{margin:0;max-width:66ch}
+.eyebrow{font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:22px;box-shadow:5px 5px 0 var(--ink);min-width:0}
+.hint{font-size:13.5px;color:var(--muted)}
+.f{font-family:var(--mono);font-weight:500;font-size:.94em}
+sub,sup{font-size:.7em;line-height:0}
+.hl{color:var(--oh);font-weight:700}
+
+/* header + tabs */
+.head{display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.ohbadge{font:700 clamp(18px,4.4vw,24px)/1 var(--mono);color:var(--oh);border:2px solid var(--oh);border-radius:10px;padding:6px 10px;background:var(--oh-bg)}
+.tabs{display:flex;gap:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card);align-self:flex-start;max-width:100%}
+.tab{font:700 15px var(--body);color:var(--ink);background:transparent;border:0;border-right:2px solid var(--ink);padding:10px 20px;cursor:pointer}
+.tab:last-child{border-right:0}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--card)}
+.tab:focus-visible,.btn:focus-visible,.opt:focus-visible,.segb:focus-visible,.dot:focus-visible,.toc button:focus-visible{outline:3px solid var(--oh);outline-offset:2px}
+
+/* theory */
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc button,.segb{font:700 13.5px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.toc button:hover,.segb:hover{border-color:var(--ink)}
+.segb[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sec{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+.sec ul,.sec ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:66ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+.def{border:2px solid var(--oh);background:var(--oh-bg);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.def .big{font:700 clamp(24px,6vw,30px)/1.2 var(--mono);color:var(--ink)}
+.lbl{font:700 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sf{margin:0;border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.sf pre{margin:0;font:500 15px/1.25 var(--mono);overflow-x:auto}
+.sf figcaption{font-size:13px;color:var(--muted)}
+.tblw{overflow-x:auto;border:2px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper)}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+.example{border-left:4px solid var(--oh);padding:6px 0 6px 14px}
+.note{border:2px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.warn{background:var(--warn-bg);color:var(--ink);border:2px solid var(--warn);border-radius:12px;padding:12px 16px;font-size:15px}
+.warn b{color:var(--warn)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(92px,150px) 1fr;gap:10px;align-items:center;font-size:14px}
+.bar .tr{position:relative;height:22px;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar .tr i{position:absolute;inset:0 auto 0 0;background:var(--muted);border-radius:5px 0 0 5px}
+.bar.hot .tr i{background:var(--oh)}
+.bar .tr span{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:700 12.5px var(--mono);font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:minmax(92px,150px) 1fr;gap:10px;font:500 11.5px var(--mono);color:var(--muted)}
+.axis div{display:flex;justify-content:space-between}
+.rx{display:grid;grid-template-columns:1fr;gap:10px}
+.rxi{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.rxn{font-weight:700;font-size:14.5px}
+.eq{font-family:var(--mono);font-weight:500;font-size:15px;line-height:1.9;overflow-wrap:anywhere}
+.arr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:-2px;margin:0 3px}
+.arr small{font:500 10.5px var(--mono);color:var(--muted);white-space:nowrap}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.use{border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.use b{display:block;margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 14px var(--mono);border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}
+
+/* tasks */
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.task{display:flex;flex-direction:column;gap:14px}
+.tline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:7px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.tag::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.count{font:700 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.q{font-size:18px;font-weight:700;line-height:1.5}
+.q .f{font-size:.95em}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;font:500 16px/1.45 var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;width:100%}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .k{font:700 13px var(--mono);border:2px solid currentColor;border-radius:6px;min-width:26px;height:26px;display:grid;place-items:center;color:var(--muted);flex-shrink:0}
+.opt:disabled{cursor:default}
+.opt.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)} .opt.sel .k{color:var(--card);background:var(--ink);border-color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)} .opt.ok .k{color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)} .opt.bad .k{color:var(--bad)}
+.inrow{display:flex;align-items:stretch;max-width:360px;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.inrow:focus-within{border-color:var(--ink)}
+.inrow input{flex:1;min-width:0;font:500 17px var(--mono);color:var(--ink);background:transparent;border:0;padding:11px 14px;outline:none}
+.unit{display:grid;place-items:center;padding:0 14px;font:700 14px var(--mono);color:var(--muted);border-left:2px solid var(--line)}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.field input{font:500 16px var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:11px 14px;width:100%}
+.field input:focus{outline:none;border-color:var(--ink)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+.rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:15px;color:var(--muted)}
+.fb{border-left:4px solid var(--ink);padding:4px 0 4px 14px;font-size:15.5px}
+.fb.ok{border-color:var(--ok)} .fb.ok b{color:var(--ok)}
+.fb.bad{border-color:var(--bad)} .fb.bad b{color:var(--bad)}
+.solbox{border:2px dashed var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15.5px}
+.steps li::marker{font:700 13px var(--mono);color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:700 15.5px var(--body);border:2px solid var(--ink);background:var(--ink);color:var(--card);border-radius:10px;padding:10px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--muted);transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--muted)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--muted)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.err{color:var(--bad);font-weight:700;font-size:14.5px}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);background:var(--card);font:700 13px var(--mono);color:var(--muted);cursor:pointer;font-variant-numeric:tabular-nums}
+.dot.done{background:var(--oh-bg);border-color:var(--oh);color:var(--ink)}
+.dot.cur{border-color:var(--ink);color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.score{display:flex;align-items:baseline;gap:12px}
+.score .big{font:700 clamp(58px,15vw,84px)/1 var(--display)}
+.score .of{font:700 20px var(--mono);color:var(--muted)}
+.send{font-weight:700;font-size:14.5px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.send.ok{color:var(--ok)} .send.fail{color:var(--bad)} .send.wait{color:var(--muted)}
+.review{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.review li{display:grid;grid-template-columns:26px 1fr;gap:10px;border:2px solid var(--line);border-radius:10px;padding:10px 14px}
+.review li.bad{border-color:var(--bad)}
+.review .m{font:700 16px var(--mono)}
+.review li.ok .m{color:var(--ok)} .review li.bad .m{color:var(--bad)}
+.review .rb{display:flex;flex-direction:column;gap:3px;font-size:15px;min-width:0}
+.review .yours{color:var(--bad)} .review .right{color:var(--ok)}
+.review .why{margin-top:4px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:2px}
+footer{font-size:13px;color:var(--muted);text-align:center}
+
+/* чернетка (signature_pad) */
+.draft-fab{position:fixed;z-index:40;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  font:700 15px var(--body);display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--oh);color:#fff;border-radius:999px;padding:11px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.draft-fab svg{width:18px;height:18px}
+.draft-fab:focus-visible,.dt:focus-visible{outline:3px solid var(--oh);outline-offset:2px}
+.draft{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--card);border-left:2px solid var(--ink);box-shadow:-6px 0 0 rgba(0,0,0,.08);
+  display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.draft-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid var(--line)}
+.draft-bar .ttl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.draft-bar .sp{flex:1}
+.dt svg{width:17px;height:17px}
+.draft-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dt{font:700 13.5px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:9px;min-width:36px;height:36px;padding:0 10px;cursor:pointer;display:inline-grid;place-items:center}
+.dt[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dt i{display:block;width:16px;height:16px;border-radius:50%}
+.dt.warn{border-color:var(--bad);color:var(--bad)}
+.draft-area{position:relative;flex:1;min-height:0;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.draft-area canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.draft-msg{position:absolute;inset:auto 16px 16px 16px;background:var(--card);border:2px solid var(--bad);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.draft-hint{position:absolute;left:12px;bottom:14px;font-size:12.5px;color:var(--muted);pointer-events:none}
+
+.zoombar{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:3px;z-index:2}
+.zoombar .dt{min-width:32px;height:32px;border:0}
+.zoombar .zl{font:700 12.5px var(--mono);font-variant-numeric:tabular-nums;min-width:52px}
+.draft-area.hand canvas{cursor:grab}
+.draft-area.panning canvas{cursor:grabbing}
+@media (max-width:700px){
+  .draft{top:auto;left:0;width:auto;height:60vh;border-left:0;border-top:2px solid var(--ink);border-radius:16px 16px 0 0;box-shadow:0 -6px 0 rgba(0,0,0,.08);padding-left:env(safe-area-inset-left,0px)}
+  body.draft-on .wrap{padding-bottom:62vh}
+}
+@media (min-width:701px){ body.draft-on{padding-right:460px} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+.orbs{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-end}
+.sub{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sub .bx{display:flex}
+.sub .bx span{width:30px;height:34px;border:2px solid var(--ink);margin-left:-2px;display:grid;place-items:center;font:700 17px/1 var(--mono);background:var(--card);letter-spacing:-2px}
+.sub .bx span:first-child{margin-left:0}
+.sub small{font:700 13px var(--mono);color:var(--muted)}
+.sub.s .bx span{background:color-mix(in srgb,var(--c-stru) 14%,var(--card))}
+.sub.p .bx span{background:color-mix(in srgb,var(--c-nom) 14%,var(--card))}
+.sub.d .bx span{background:color-mix(in srgb,var(--c-react) 14%,var(--card))}
+.cfg{font:700 clamp(17px,4.4vw,22px)/1.6 var(--mono);overflow-x:auto;white-space:nowrap;background:var(--oh-bg);border-radius:10px;padding:8px 12px}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ctrl input[type=range]{flex:1;min-width:180px;accent-color:var(--oh)}
+.ctrl b{font:700 18px var(--mono)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}
+.facts b{font-family:var(--mono)}
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;max-width:720px}
+.ptable button{aspect-ratio:1;border:1.5px solid var(--line);border-radius:5px;font:700 clamp(9px,1.9vw,13px) var(--mono);padding:0;cursor:pointer;color:var(--ink)}
+.ptable .s{background:color-mix(in srgb,var(--c-stru) 22%,var(--card))}
+.ptable .p{background:color-mix(in srgb,var(--c-nom) 22%,var(--card))}
+.ptable .d{background:color-mix(in srgb,var(--c-react) 22%,var(--card))}
+.ptable button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.order{font:700 15px/1.9 var(--mono);overflow-x:auto;white-space:nowrap}
+.nb{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;max-width:520px}
+.nb .opt{justify-content:center;font:700 17px var(--mono);padding:10px 4px}
+</style>
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Хімія · 8–11 клас · Будова атома</div>
+    <div class="brand"><h1>Електронні конфігурації</h1><span class="ohbadge" aria-hidden="true">s p d</span></div>
+    <nav class="tabs" role="tablist" aria-label="Розділи">
+      <button class="tab" role="tab" data-v="teoriya" aria-selected="true">Теорія</button>
+      <button class="tab" role="tab" data-v="zadachi" aria-selected="false">Задачі</button>
+      <button class="tab" role="tab" data-v="test" aria-selected="false">Тест</button>
+    </nav>
+  </header>
+
+  <section id="v-teoriya" class="stack">
+    <div class="card sec">
+      <h2>Конструктор атома</h2>
+      <p>Обери елемент у таблиці або повзунком — побачиш, як електрони заповнюють орбіталі.</p>
+      <div class="legend"><span><i style="background:color-mix(in srgb,var(--c-stru) 40%,var(--card))"></i>s-елементи</span><span><i style="background:color-mix(in srgb,var(--c-nom) 40%,var(--card))"></i>p-елементи</span><span><i style="background:color-mix(in srgb,var(--c-react) 40%,var(--card))"></i>d-елементи</span></div>
+      <div class="ptable" id="pt" role="group" aria-label="Періодична таблиця, елементи 1–36"></div>
+      <div class="ctrl"><label for="zr">Z =</label><input type="range" id="zr" min="1" max="36" value="26"><b id="zv"></b></div>
+      <div class="cfg" id="cfgOut"></div>
+      <div class="orbs" id="orbOut"></div>
+      <div class="facts" id="factOut"></div>
+    </div>
+
+    <div class="card sec">
+      <h2>1. Рівні, підрівні, орбіталі</h2>
+      <p>Електрони в атомі розміщуються на <b>енергетичних рівнях</b> (n = 1, 2, 3, 4…). Кожен рівень складається з <b>підрівнів</b> s, p, d, f, а підрівні — з <b>орбіталей</b> (клітинок). На одній орбіталі — не більше <b>двох</b> електронів з протилежними спінами ↑↓.</p>
+      <div class="tblw"><table>
+        <tr><th>Підрівень</th><th>Орбіталей</th><th>Максимум електронів</th><th>З якого рівня є</th></tr>
+        <tr><td><b>s</b></td><td>1</td><td>2</td><td>з 1-го</td></tr>
+        <tr><td><b>p</b></td><td>3</td><td>6</td><td>з 2-го</td></tr>
+        <tr><td><b>d</b></td><td>5</td><td>10</td><td>з 3-го</td></tr>
+        <tr><td><b>f</b></td><td>7</td><td>14</td><td>з 4-го</td></tr>
+      </table></div>
+      <p>На рівні n максимум <b class="f">2n²</b> електронів: 2, 8, 18, 32.</p>
+    </div>
+
+    <div class="card sec">
+      <h2>2. Порядок заповнення</h2>
+      <p>Електрони займають підрівні в порядку зростання енергії (правило Клечковського: спершу менша сума n + l):</p>
+      <div class="order">1s → 2s → 2p → 3s → 3p → <b style="color:var(--c-stru)">4s</b> → <b style="color:var(--c-react)">3d</b> → 4p → 5s → 4d → 5p …</div>
+      <div class="def"><span class="lbl">Головне</span><span><b>4s заповнюється раніше за 3d</b>, бо має нижчу енергію. Тому Калій — 4s¹, а не 3d¹.</span></div>
+      <p>Записують формулу зазвичай за рівнями: <span class="f">Fe: 1s²2s²2p⁶3s²3p⁶3d⁶4s²</span>. Скорочено — через попередній інертний газ: <span class="f">Fe: [Ar] 3d⁶4s²</span>.</p>
+    </div>
+
+    <div class="card sec">
+      <h2>3. Правило Гунда і принцип Паулі</h2>
+      <ul>
+        <li><b>Принцип Паулі:</b> на одній орбіталі максимум 2 електрони з протилежними спінами (↑↓).</li>
+        <li><b>Правило Гунда:</b> у межах підрівня електрони спершу займають усі вільні орбіталі по одному (↑ ↑ ↑), і лише потім спарюються.</li>
+      </ul>
+      <div class="example"><b>Нітроген 2p³:</b> ↑ │ ↑ │ ↑ — три неспарені електрони, а не ↑↓ │ ↑ │ .</div>
+      <p><b>Неспарені електрони</b> — ті, що сидять на орбіталі поодинці. Від них залежить, скільки зв'язків може утворити атом.</p>
+    </div>
+
+    <div class="card sec">
+      <h2>4. s-, p-, d-елементи</h2>
+      <p>Тип елемента визначає підрівень, який заповнюється <b>останнім</b>:</p>
+      <div class="tblw"><table>
+        <tr><th>Тип</th><th>Останнім заповнюється</th><th>Де в таблиці</th><th>Приклади</th></tr>
+        <tr><td><b>s</b></td><td>s-підрівень зовнішнього рівня</td><td>I–II групи (головні) + H, He</td><td class="f">Na, Ca, K</td></tr>
+        <tr><td><b>p</b></td><td>p-підрівень зовнішнього рівня</td><td>III–VIII групи (головні)</td><td class="f">C, O, Cl, Ar</td></tr>
+        <tr><td><b>d</b></td><td>d-підрівень передостаннього рівня</td><td>побічні підгрупи, з 4-го періоду</td><td class="f">Fe, Cu, Zn, Cr</td></tr>
+      </table></div>
+      <ul>
+        <li><b>Номер періоду</b> = кількість енергетичних рівнів.</li>
+        <li><b>s- і p-елементи:</b> номер групи = кількість електронів на зовнішньому рівні.</li>
+        <li><b>d-елементи:</b> на зовнішньому рівні зазвичай 2 електрони (4s²), «добудовується» передостанній рівень.</li>
+      </ul>
+    </div>
+
+    <div class="card sec">
+      <h2>5. Винятки: «провал» електрона</h2>
+      <p>Наполовину (d⁵) або повністю (d¹⁰) заповнений d-підрівень особливо стійкий, тому один електрон з 4s «перескакує» на 3d:</p>
+      <div class="tblw"><table>
+        <tr><th>Елемент</th><th>Очікували б</th><th>Насправді</th></tr>
+        <tr><td><b>Cr</b> (24)</td><td class="f">[Ar] 3d⁴4s²</td><td class="f"><b>[Ar] 3d⁵4s¹</b></td></tr>
+        <tr><td><b>Cu</b> (29)</td><td class="f">[Ar] 3d⁹4s²</td><td class="f"><b>[Ar] 3d¹⁰4s¹</b></td></tr>
+      </table></div>
+    </div>
+
+    <div class="card sec">
+      <h2>6. Йони</h2>
+      <ul>
+        <li><b>Аніон</b> приймає електрони: <span class="f">Cl⁻ (18 e⁻): 1s²2s²2p⁶3s²3p⁶</span> — як в Аргону.</li>
+        <li><b>Катіон</b> віддає електрони з <b>зовнішнього</b> рівня: <span class="f">Na⁺: 1s²2s²2p⁶</span>.</li>
+        <li>У d-елементів першими йдуть <b>4s-електрони</b>, а не 3d: <span class="f">Fe²⁺: [Ar] 3d⁶</span>, <span class="f">Fe³⁺: [Ar] 3d⁵</span>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="v-zadachi" class="stack" hidden>
+    <div class="card stack"><div class="seg" id="pseg"></div><div class="hint" id="pstat"></div></div>
+    <div class="card task" id="ptask"></div>
+  </section>
+  <section id="v-test" class="stack" hidden></section>
+  <footer>Хімія з Артуром Валентиновичем · NovaШкола</footer>
+</div>
+
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwJt0FC8AbiZQi9ZByBeCdRuD8BOnVZMpK2fuoZ2KJNqt8k7bayhczqiv_50-ftWhumeA/exec';
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+const plain = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+const LETTERS = 'АБВГ';
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', sp = n => String(n).split('').map(d => SUP[d]).join('');
+
+const EL = [null, ['H', 'Гідроген'], ['He', 'Гелій'], ['Li', 'Літій'], ['Be', 'Берилій'], ['B', 'Бор'], ['C', 'Карбон'], ['N', 'Нітроген'], ['O', 'Оксиген'], ['F', 'Флуор'], ['Ne', 'Неон'],
+  ['Na', 'Натрій'], ['Mg', 'Магній'], ['Al', 'Алюміній'], ['Si', 'Силіцій'], ['P', 'Фосфор'], ['S', 'Сульфур'], ['Cl', 'Хлор'], ['Ar', 'Аргон'], ['K', 'Калій'], ['Ca', 'Кальцій'],
+  ['Sc', 'Скандій'], ['Ti', 'Титан'], ['V', 'Ванадій'], ['Cr', 'Хром'], ['Mn', 'Манган'], ['Fe', 'Ферум'], ['Co', 'Кобальт'], ['Ni', 'Нікол'], ['Cu', 'Купрум'], ['Zn', 'Цинк'],
+  ['Ga', 'Галій'], ['Ge', 'Германій'], ['As', 'Арсен'], ['Se', 'Селен'], ['Br', 'Бром'], ['Kr', 'Криптон']];
+const G = Z => EL[Z][1].endsWith('ій') ? EL[Z][1].slice(0, -2) + 'ію' : EL[Z][1] + 'у';
+const FILL = ['1s', '2s', '2p', '3s', '3p', '4s', '3d', '4p'];
+const CAP = { s:2, p:6, d:10 };
+const WRITE = ['1s', '2s', '2p', '3s', '3p', '3d', '4s', '4p'];
+/* конфігурація: обʼєкт {підрівень: електрони} */
+function conf(Z, noExc) {
+  const c = {}; let e = Z;
+  for (const s of FILL) { if (!e) break; const k = Math.min(e, CAP[s[1]]); c[s] = k; e -= k; }
+  if (!noExc && (Z === 24 || Z === 29)) { c['4s'] = 1; c['3d'] = Z === 24 ? 5 : 10; }
+  return c;
+}
+const fmt = (c, short) => { const keys = WRITE.filter(s => c[s]);
+  if (short) { const core = keys.filter(s => ['1s', '2s', '2p', '3s', '3p'].includes(s)); const full = core.length === 5 && c['3p'] === 6 && keys.some(s => s[0] === '4' || s === '3d');
+    if (full) return '[Ar] ' + keys.filter(s => !core.includes(s)).map(s => s + sp(c[s])).join(''); }
+  return keys.map(s => s + sp(c[s])).join(''); };
+const lastSub = Z => { if (Z === 24 || Z === 29) return '3d'; const c = conf(Z, true); return FILL.filter(s => c[s]).pop(); };
+const block = Z => lastSub(Z)[1];
+const period = Z => Z <= 2 ? 1 : Z <= 10 ? 2 : Z <= 18 ? 3 : 4;
+function unpaired(c) { let u = 0; for (const s in c) { const m = CAP[s[1]] / 2, n = c[s]; u += n <= m ? n : 2 * m - n; } return u; }
+const outer = Z => { const c = conf(Z), n = period(Z); return Object.keys(c).filter(s => +s[0] === n).reduce((a, s) => a + c[s], 0); };
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+function group(Z) {
+  const b = block(Z), c = conf(Z);
+  if (Z === 2) return 'VIIIА';
+  if (b === 's') return ROMAN[c[period(Z) + 's']] + 'А';
+  if (b === 'p') return ROMAN[2 + c[period(Z) + 'p']] + 'А';
+  const v = c['3d'] + c['4s']; return (v >= 8 && v <= 10 ? 'VIII' : v === 11 ? 'I' : v === 12 ? 'II' : ROMAN[v]) + 'Б';
+}
+function ionConf(Z, q) { const c = { ...conf(Z) };
+  if (q < 0) { let e = -q; for (const s of FILL) { const free = CAP[s[1]] - (c[s] || 0); if (free > 0 && e) { const k = Math.min(free, e); c[s] = (c[s] || 0) + k; e -= k; } } return c; }
+  let e = q; for (const s of ['4p', '4s', '3d', '3p', '3s', '2p']) { while (e && c[s]) { c[s]--; e--; } if (!c[s]) delete c[s]; } return c; }
+
+/* ---------- інтерактив ---------- */
+const POS = Z => { const p = period(Z); if (Z === 1) return [1, 1]; if (Z === 2) return [1, 18];
+  if (p === 2 || p === 3) { const st = p === 2 ? 3 : 11, i = Z - st; return [p, i < 2 ? i + 1 : i + 11]; }
+  return [4, Z - 18]; };
+(function () {
+  const pt = $('pt'); let html = '';
+  const cells = {}; for (let Z = 1; Z <= 36; Z++) { const [r, c] = POS(Z); cells[r + '-' + c] = Z; }
+  for (let r = 1; r <= 4; r++) for (let c = 1; c <= 18; c++) { const Z = cells[r + '-' + c];
+    html += Z ? `<button class="${block(Z)}" data-z="${Z}" aria-pressed="false" title="${EL[Z][1]}">${EL[Z][0]}</button>` : '<span></span>'; }
+  pt.innerHTML = html;
+  pt.querySelectorAll('button').forEach(b => b.onclick = () => { $('zr').value = b.dataset.z; draw(); });
+  $('zr').oninput = draw; draw();
+})();
+function orbHTML(c) {
+  return WRITE.filter(s => c[s] != null).map(s => { const m = CAP[s[1]] / 2, n = c[s], box = Array(m).fill('');
+    for (let i = 0; i < n; i++) box[i % m] += i < m ? '↑' : '↓';
+    return `<div class="sub ${s[1]}"><div class="bx">${box.map(x => `<span>${x}</span>`).join('')}</div><small>${s}</small></div>`; }).join('');
+}
+function draw() {
+  const Z = +$('zr').value, c = conf(Z);
+  $('zv').textContent = `${EL[Z][0]} — ${EL[Z][1]}`;
+  document.querySelectorAll('#pt button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.z === Z));
+  $('cfgOut').textContent = `${EL[Z][0]}: ${fmt(c)}` + (Z > 20 ? `   ·   ${fmt(c, true)}` : '');
+  $('orbOut').innerHTML = orbHTML(c);
+  $('factOut').innerHTML = `<span>Електронів</span><b>${Z}</b><span>Тип</span><b>${block(Z)}-елемент</b><span>Період / група</span><b>${period(Z)} / ${group(Z)}</b>
+    <span>На зовнішньому рівні</span><b>${outer(Z)}</b><span>Неспарених</span><b>${unpaired(c)}</b>${Z === 24 || Z === 29 ? '<span>Увага</span><b>«провал» електрона 4s → 3d</b>' : ''}`;
+}
+
+/* ---------- генератори ---------- */
+const KINDS = { conf:{ n:'Електронна формула', c:'var(--c-stru)' }, who:{ n:'Який це елемент?', c:'var(--c-nom)' }, blk:{ n:'s-, p- чи d-елемент', c:'var(--c-calc)' }, unp:{ n:'Неспарені електрони', c:'var(--c-prop)' }, out:{ n:'Зовнішній рівень', c:'var(--c-prod)' }, ion:{ n:'Йони', c:'var(--c-react)' } };
+const pickZ = () => Math.random() < .45 ? ri(19, 36) : ri(3, 18);
+function confWrong(Z) {
+  const c = conf(Z), right = fmt(c), out = new Set();
+  const tries = [];
+  if (Z > 20) { const w = conf(Z, true); if (Z === 24 || Z === 29) tries.push(w);
+    const x = { ...c }; if (x['3d']) { const t = Math.min(x['3d'], 2); x['3d'] -= t; x['4p'] = (x['4p'] || 0) + t; if (x['4p'] > 6) x['4p'] = 6; tries.push(x); } }
+  if (Z >= 19 && Z <= 20) { const x = { ...c }; delete x['4s']; x['3d'] = Z - 18; tries.push(x); }
+  [-1, 1, 2, -2, -3].forEach(d => { const z2 = Z + d; if (z2 >= 1 && z2 <= 36) tries.push(conf(z2)); });
+  const x = { ...c }, last = lastSub(Z); if (x[last] > 1) { x[last]--; tries.push(x); }
+  for (const t of tries) { const s = fmt(t); if (s !== right) out.add(s); }
+  return shuffle([...out]).slice(0, 3);
+}
+function gConf() {
+  const Z = pickZ(), right = fmt(conf(Z)), o = shuffle([right, ...confWrong(Z)]);
+  return { k:'conf', q:`Яка електронна формула атома <b>${G(Z)}</b> (Z = ${Z})?`, opts:o, ri:o.indexOf(right), right,
+    sol:[`${Z} електронів, порядок заповнення 1s 2s 2p 3s 3p 4s 3d 4p.`, Z === 24 || Z === 29 ? 'Виняток: «провал» електрона з 4s на 3d.' : '', `${EL[Z][0]}: ${right}`].filter(Boolean) };
+}
+function gWho() {
+  const Z = pickZ(), cands = shuffle([Z - 1, Z + 1, Z + 8, Z - 8, Z + 2, Z - 2, Z - 3].filter(z => z >= 1 && z <= 36 && z !== Z)).slice(0, 3), o = shuffle([Z, ...cands]);
+  return { k:'who', q:`Якому елементу відповідає електронна формула <b class="f">${fmt(conf(Z), Z > 20 && Math.random() < .5)}</b>?`, opts:o.map(z => `${EL[z][0]} — ${EL[z][1]}`), ri:o.indexOf(Z), right:`${EL[Z][0]} — ${EL[Z][1]}`,
+    sol:[`Сума електронів: ${Z} → елемент №${Z}.`] };
+}
+function gBlk() {
+  const Z = pickZ(), b = block(Z), o = ['s', 'p', 'd', 'f'];
+  return { k:'blk', q:`До якого типу (родини) належить <b>${EL[Z][1]}</b> (Z = ${Z})?`, opts:o.map(x => x + '-елемент'), ri:o.indexOf(b), right:b + '-елемент',
+    sol:[`${EL[Z][0]}: ${fmt(conf(Z))}.`, `Останнім заповнюється ${lastSub(Z)} → ${b}-елемент.`] };
+}
+function gUnp() {
+  const Z = pickZ(), c = conf(Z), u = unpaired(c);
+  return { k:'unp', nums:[0, 1, 2, 3, 4, 5, 6], q:`Скільки неспарених електронів в атомі <b>${G(Z)}</b> (Z = ${Z}) в основному стані?`, ans:u, right:String(u),
+    sol:[`${EL[Z][0]}: ${fmt(c)}.`, `Дивимось на незаповнені підрівні за правилом Гунда: ${WRITE.filter(s => c[s] && c[s] < CAP[s[1]]).map(s => s + sp(c[s])).join(', ') || 'усі заповнені'} → ${u}.`], fig:orbHTML(c) };
+}
+function gOut() {
+  const Z = pickZ(), n = outer(Z);
+  return { k:'out', nums:[1, 2, 3, 4, 5, 6, 7, 8], q:`Скільки електронів на зовнішньому енергетичному рівні атома <b>${G(Z)}</b> (Z = ${Z})?`, ans:n, right:String(n),
+    sol:[`${EL[Z][0]}: ${fmt(conf(Z))}.`, `Зовнішній рівень — ${period(Z)}-й: ${n} електрон(и).`, block(Z) === 'd' ? 'У d-елементів зовнішній — 4s, а d-підрівень належить передостанньому рівню.' : ''].filter(Boolean) };
+}
+const IONS = [[11, 1], [12, 2], [13, 3], [19, 1], [20, 2], [9, -1], [8, -2], [17, -1], [16, -2], [7, -3], [26, 2], [26, 3], [29, 2], [29, 1], [30, 2], [25, 2], [24, 3]];
+function gIon() {
+  const [Z, q] = pick(IONS), c = ionConf(Z, q), right = fmt(c, Z > 20);
+  const qs = (q > 0 ? '+' : '−') + (Math.abs(q) > 1 ? Math.abs(q) : '');
+  const sup = s => s.replace(/\+/g, '⁺').replace(/−/g, '⁻').replace(/\d/g, d => SUP[d]);
+  const w = new Set();
+  if (Z > 20 && q > 0) { const x = { ...conf(Z) }; let e = q; for (const s of ['3d', '4s']) while (e && x[s]) { x[s]--; e--; } for (const s in x) if (!x[s]) delete x[s]; w.add(fmt(x, true)); }
+  w.add(fmt(conf(Z), Z > 20)); w.add(fmt(ionConf(Z, -q > 0 ? -q : q + 1), Z > 20)); if (Z - q - 1 > 0) w.add(fmt(conf(Z - q - 1), Z > 20)); w.add(fmt(conf(Z + q > 0 ? Math.min(36, Z + q) : 1), Z > 20));
+  w.delete(right); for (const d of [1, -1, 2, -2, 3]) { if (w.size >= 3) break; const z2 = Z - q + d; if (z2 >= 1 && z2 <= 36) { const f = fmt(conf(z2), Z > 20); if (f !== right) w.add(f); } }
+  const o = shuffle([right, ...shuffle([...w]).slice(0, 3)]);
+  return { k:'ion', q:`Електронна формула йона <b class="f">${EL[Z][0]}${sup(qs)}</b>:`, opts:o, ri:o.indexOf(right), right,
+    sol:[`${EL[Z][0]} має ${Z} e⁻; йон ${EL[Z][0]}${sup(qs)} має ${Z - q} e⁻.`, q > 0 ? (Z > 20 ? 'Катіон d-елемента віддає спершу 4s-електрони, потім 3d.' : 'Катіон віддає електрони зовнішнього рівня.') : 'Аніон приймає електрони на незаповнений підрівень.', `${right}`] };
+}
+const GEN = { conf:gConf, who:gWho, blk:gBlk, unp:gUnp, out:gOut, ion:gIon };
+
+const okOf = t => t.nums ? t.a2 === t.ans : t.a2 === t.ri;
+const ansTxt = t => t.a2 == null ? '—' : t.nums ? String(t.a2) : t.opts[t.a2];
+const ansUI = t => t.nums ? `<div class="nb">${t.nums.map(v => `<button class="opt ${t.a2 === v ? 'sel' : ''}" data-v="${v}">${v}</button>`).join('')}</div>`
+  : `<div class="opts">${t.opts.map((o, i) => `<button class="opt ${t.a2 === i ? 'sel' : ''}" data-i="${i}"><span class="k">${LETTERS[i]}</span><span class="f">${o}</span></button>`).join('')}</div>`;
+
+/* ---------- практика ---------- */
+const P = { kind:'conf', t:null, done:false, got:0, all:0 };
+$('pseg').innerHTML = Object.entries(KINDS).map(([k, v]) => `<button class="segb" data-k="${k}" aria-pressed="${k === 'conf'}">${v.n}</button>`).join('');
+$('pseg').querySelectorAll('.segb').forEach(b => b.onclick = () => { P.kind = b.dataset.k; $('pseg').querySelectorAll('.segb').forEach(x => x.setAttribute('aria-pressed', x === b)); newP(); });
+function newP() { P.t = GEN[P.kind](); P.t.a2 = null; P.done = false; renderP(); }
+function renderP() {
+  const t = P.t, box = $('ptask'); $('pstat').textContent = `Правильно: ${P.got} з ${P.all}`;
+  box.style.setProperty('--c', KINDS[t.k].c);
+  box.innerHTML = `<div class="tline"><span class="tag">${KINDS[t.k].n}</span></div><div class="q">${t.q}</div>${ansUI(t)}<div id="p-fb"></div><div class="actions"><button class="btn ghost" id="p-next">Наступне завдання</button></div>`;
+  box.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (P.done) return; t.a2 = b.dataset.v != null ? +b.dataset.v : +b.dataset.i; P.done = true; P.all++; if (okOf(t)) P.got++; fb(); });
+  $('p-next').onclick = newP;
+}
+function fb() {
+  const t = P.t, ok = okOf(t); $('pstat').textContent = `Правильно: ${P.got} з ${P.all}`;
+  $('ptask').querySelectorAll('.opt').forEach(b => { b.disabled = true; const v = b.dataset.v != null ? +b.dataset.v : +b.dataset.i; if (v === (t.nums ? t.ans : t.ri)) b.classList.add('ok'); else if (v === t.a2) b.classList.add('bad'); });
+  $('p-fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Правильно!' : 'Не зовсім.'}</b> ${ok ? '' : 'Правильно: <b class="f">' + t.right + '</b>'}</div>
+    <div class="solbox"><b>Розв'язання</b><ol class="steps">${t.sol.map(s => `<li>${s}</li>`).join('')}</ol>${t.fig ? `<div class="orbs">${t.fig}</div>` : ''}</div>`;
+}
+
+/* ---------- тест ---------- */
+const T = { phase:'start', name:'', cls:'', tasks:[], i:0, sent:'' };
+try { T.name = localStorage.getItem('nova_name') || ''; } catch (e) {}
+function makeTest() {
+  const out = [], seen = new Set();
+  [['conf', 4], ['who', 3], ['blk', 2], ['unp', 3], ['out', 1], ['ion', 2]].forEach(([k, n]) => { let g = 0; while (n > 0 && g++ < 100) { const t = GEN[k](); if (seen.has(t.q)) continue; seen.add(t.q); t.a2 = null; out.push(t); n--; } });
+  return out;
+}
+function renderTest() {
+  const v = $('v-test');
+  if (T.phase === 'start') {
+    v.innerHTML = `<div class="card stack"><div><div class="eyebrow">15 завдань · 15 балів</div><h2 style="margin-top:4px">Тест: електронні конфігурації</h2></div>
+      <p>Електронні формули s-, p- і d-елементів (Z = 1–36), неспарені електрони, зовнішній рівень, йони. Результат прийде вчителю.</p>
+      <div class="row"><label class="field">Ім'я та прізвище<input id="t-name" value="${esc(T.name)}" autocomplete="name"></label><label class="field">Клас<input id="t-cls" value="${esc(T.cls)}" inputmode="numeric"></label></div>
+      <div class="err" id="t-err"></div><div class="actions"><button class="btn" id="t-go">Почати тест</button></div></div>`;
+    $('t-go').onclick = () => { T.name = $('t-name').value.trim(); T.cls = $('t-cls').value.trim();
+      if (!T.name) { $('t-err').textContent = "Впиши ім'я та прізвище."; return; }
+      try { localStorage.setItem('nova_name', T.name); } catch (e) {}
+      T.tasks = makeTest(); T.i = 0; T.phase = 'run'; T.sent = ''; renderTest(); window.scrollTo({ top:0 }); };
+    return;
+  }
+  if (T.phase === 'run') {
+    const t = T.tasks[T.i], N = T.tasks.length, last = T.i === N - 1;
+    v.innerHTML = `<div class="dots">${T.tasks.map((x, j) => `<button class="dot ${x.a2 != null ? 'done' : ''} ${j === T.i ? 'cur' : ''}" data-j="${j}">${j + 1}</button>`).join('')}</div>
+      <div class="card task" style="--c:${KINDS[t.k].c}"><div class="tline"><span class="tag">${KINDS[t.k].n}</span><span class="count">${T.i + 1} / ${N}</span></div>
+      <div class="q">${t.q}</div>${ansUI(t)}
+      <div class="actions"><button class="btn ghost" id="t-prev" ${T.i ? '' : 'disabled'}>Назад</button>${last ? '<button class="btn" id="t-fin">Завершити тест</button>' : '<button class="btn" id="t-next">Далі</button>'}</div></div>`;
+    v.querySelectorAll('.dot').forEach(b => b.onclick = () => { T.i = +b.dataset.j; renderTest(); });
+    v.querySelectorAll('.opt').forEach(b => b.onclick = () => { t.a2 = b.dataset.v != null ? +b.dataset.v : +b.dataset.i; if (!last) T.i++; renderTest(); });
+    $('t-prev').onclick = () => { T.i--; renderTest(); };
+    if ($('t-next')) $('t-next').onclick = () => { T.i++; renderTest(); };
+    if ($('t-fin')) $('t-fin').onclick = () => { T.phase = 'done'; renderTest(); send(); window.scrollTo({ top:0 }); };
+    return;
+  }
+  const got = T.tasks.filter(okOf).length, N = T.tasks.length, mark = Math.max(1, Math.round(got / N * 12));
+  v.innerHTML = `<div class="card stack"><div class="eyebrow">${esc(T.name)}${T.cls ? ' · ' + esc(T.cls) + ' клас' : ''}</div><div class="score"><span class="big">${mark}</span><span class="of">з 12</span></div>
+    <div class="hint">Правильно ${got} з ${N}</div><div class="send ${T.sent || 'wait'}">${T.sent === 'ok' ? 'Результат надіслано вчителю.' : T.sent === 'fail' ? 'Не вдалося надіслати. <button class="btn ghost" id="t-resend">Ще раз</button>' : 'Надсилаю результат…'}</div>
+    <div class="actions"><button class="btn ghost" id="t-again">Пройти ще раз</button></div></div>
+    <div class="card stack"><h2>Розбір</h2><ol class="review">${T.tasks.map((t, i) => { const ok = okOf(t);
+      return `<li class="${ok ? 'ok' : 'bad'}"><span class="m">${ok ? '✓' : '✗'}</span><div class="rb"><b>${i + 1}.</b> ${t.q}${ok ? '' : `<div class="yours">Твоя відповідь: <span class="f">${esc(ansTxt(t))}</span></div><div class="why">Правильно: <b class="f">${t.right}</b>. ${t.sol.join(' ')}</div>`}</div></li>`; }).join('')}</ol></div>`;
+  if ($('t-resend')) $('t-resend').onclick = send;
+  $('t-again').onclick = () => { T.phase = 'start'; renderTest(); };
+}
+function send() {
+  const got = T.tasks.filter(okOf).length, N = T.tasks.length;
+  const details = T.tasks.map((t, i) => `${okOf(t) ? '✓' : '✗'} ${i + 1}. [${KINDS[t.k].n}] ${plain(t.q)}${okOf(t) ? '' : `\n     відповів: «${ansTxt(t)}» → правильно: «${t.right}»`}`).join('\n');
+  T.sent = 'wait';
+  fetch(SHEET_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+    body: JSON.stringify({ name:T.name, cls:T.cls, topic:'Електронні конфігурації (s, p, d)', score:`${got}/${N}`, mark:Math.max(1, Math.round(got / N * 12)), details }) })
+    .then(() => { T.sent = 'ok'; if (T.phase === 'done') renderTest(); }).catch(() => { T.sent = 'fail'; if (T.phase === 'done') renderTest(); });
+}
+
+/* ---------- вкладки ---------- */
+const VIEWS = ['teoriya', 'zadachi', 'test'];
+function showV(v) { if (!VIEWS.includes(v)) v = 'teoriya'; VIEWS.forEach(x => $('v-' + x).hidden = x !== v);
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  if (v === 'zadachi' && !P.t) newP(); if (v === 'test' && T.phase === 'start') renderTest(); }
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { showV(b.dataset.v); try { history.replaceState(null, '', '#' + b.dataset.v); } catch (e) {} window.scrollTo({ top:0 }); });
+window.addEventListener('hashchange', () => showV(location.hash.slice(1)));
+showV(location.hash.slice(1));
+</script>
+
+<button class="draft-fab" id="draft-open" aria-expanded="false" aria-controls="draft">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z"/><path d="M14 7l3 3"/></svg>
+  Чернетка
+</button>
+<aside class="draft" id="draft" hidden aria-label="Чернетка">
+  <div class="draft-bar">
+    <span class="ttl">Чернетка</span>
+    <div class="draft-tools" role="group" aria-label="Інструменти">
+      <button class="dt" data-tool="ink" aria-pressed="true" aria-label="Ручка, основний колір" title="Ручка"><i style="background:var(--ink)"></i></button>
+      <button class="dt" data-tool="oh" aria-pressed="false" aria-label="Ручка, бірюзова" title="Бірюзова ручка"><i style="background:var(--oh)"></i></button>
+      <button class="dt" data-tool="bad" aria-pressed="false" aria-label="Ручка, червона" title="Червона ручка"><i style="background:var(--bad)"></i></button>
+      <button class="dt" data-tool="erase" aria-pressed="false" aria-label="Гумка" title="Гумка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4l4 4-9.5 9.5H6L3.5 15 13 5.5"/><path d="M9 20h11"/><path d="M8.5 10l5.5 5.5"/></svg></button>
+      <button class="dt" data-tool="hand" aria-pressed="false" aria-label="Рука: пересувати аркуш" title="Рука: пересувати аркуш (або затисни пробіл)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v8"/><path d="M14 12V6a1.5 1.5 0 0 1 3 0v8"/><path d="M8 13v-1.5a1.5 1.5 0 0 0-3 0V14a7 7 0 0 0 7 7h1a6 6 0 0 0 6-6v-3"/></svg></button>
+    </div>
+    <span class="sp"></span>
+    <button class="dt" id="draft-undo" aria-label="Скасувати останню лінію" title="Скасувати (Ctrl+Z)">↶</button>
+    <button class="dt" id="draft-clear" aria-label="Очистити чернетку" title="Очистити"></button>
+    <button class="dt" id="draft-close" aria-label="Закрити чернетку" title="Закрити (Esc)">✕</button>
+  </div>
+  <div class="draft-area" id="draft-area">
+    <canvas id="draft-canvas"></canvas>
+    <span class="draft-hint" id="draft-hint">Пиши пальцем, стилусом або мишкою. Масштаб — двома пальцями або Ctrl + колесо.</span>
+    <div class="zoombar" role="group" aria-label="Масштаб">
+      <button class="dt" id="zoom-out" aria-label="Віддалити" title="Віддалити">−</button>
+      <button class="dt zl" id="zoom-reset" aria-label="Скинути масштаб до 100 %" title="Скинути масштаб">100%</button>
+      <button class="dt" id="zoom-in" aria-label="Наблизити" title="Наблизити">+</button>
+    </div>
+    <div class="draft-msg" id="draft-msg" hidden>Чернетка не завантажилась: для неї потрібен інтернет. Онови сторінку, коли з'явиться зв'язок.</div>
+  </div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@5.1.3/dist/signature_pad.umd.min.js"></script>
+<script>
+/* ================= ЧЕРНЕТКА (signature_pad + масштаб) ================= */
+(() => {
+  const KEY = 'draft_spyrty';
+  const MIN_S = 0.25, MAX_S = 6;
+  const box = document.getElementById('draft'), openBtn = document.getElementById('draft-open');
+  const canvas = document.getElementById('draft-canvas'), area = document.getElementById('draft-area');
+  const msg = document.getElementById('draft-msg'), hint = document.getElementById('draft-hint');
+  const clearBtn = document.getElementById('draft-clear'), zl = document.getElementById('zoom-reset');
+  const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+  clearBtn.innerHTML = TRASH;
+  let pad = null, tool = 'ink', clearArm = null, dpr = 1, spaceHand = false;
+  const V = { s: 1, x: 0, y: 0 };          // екран = світ · s + (x, y)
+  const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim() || '#000';
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pad.toData())); } catch (e) {} };
+  const syncHint = () => { hint.hidden = !!pad && !pad.isEmpty(); };
+  const panMode = () => tool === 'hand' || spaceHand;
+  // signature_pad.off() вмикає прокрутку сторінки на холсті — повертаємо touch-action: none
+  const padOff = () => { pad.off(); canvas.style.touchAction = 'none'; };
+
+  // ---- вигляд ----
+  function applyCtx() { canvas.getContext('2d').setTransform(dpr * V.s, 0, 0, dpr * V.s, dpr * V.x, dpr * V.y); }
+  function penWidths() {
+    if (!pad) return;
+    const k = 1 / V.s;   // однакова товщина лінії на екрані за будь-якого масштабу
+    if (tool === 'erase') Object.assign(pad, { minWidth: 9 * k, maxWidth: 16 * k });
+    else Object.assign(pad, { minWidth: 0.8 * k, maxWidth: 2.6 * k });
+    pad.minDistance = 5 * k;
+  }
+  let raf = 0;
+  function redraw() {
+    area.style.backgroundSize = `${20 * V.s}px ${20 * V.s}px`;
+    area.style.backgroundPosition = `${V.x}px ${V.y}px`;
+    zl.textContent = Math.round(V.s * 100) + '%';
+    if (!pad) return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => { applyCtx(); pad.redraw(); });
+  }
+  function zoomAt(cx, cy, s2) {
+    s2 = Math.min(MAX_S, Math.max(MIN_S, s2));
+    const wx = (cx - V.x) / V.s, wy = (cy - V.y) / V.s;
+    V.s = s2; V.x = cx - wx * s2; V.y = cy - wy * s2;
+    penWidths(); redraw();
+  }
+  const center = () => { const r = area.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+
+  function setTool(t) {
+    tool = t;
+    box.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t));
+    area.classList.toggle('hand', panMode());
+    if (!pad) return;
+    if (t === 'erase') Object.assign(pad, { compositeOperation:'destination-out', penColor:'#000' });
+    else if (t !== 'hand') Object.assign(pad, { compositeOperation:'source-over', penColor: cssVar(t) });
+    penWidths();
+    panMode() ? padOff() : pad.on();
+  }
+  function fit() {
+    if (!pad) return;
+    const r = area.getBoundingClientRect();
+    dpr = Math.max(window.devicePixelRatio || 1, 1);
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    applyCtx(); pad.redraw();
+  }
+  function init() {
+    if (pad) return true;
+    if (!window.SignaturePad) { msg.hidden = false; hint.hidden = true; return false; }
+    pad = new SignaturePad(canvas, { backgroundColor:'rgba(0,0,0,0)', throttle:8 });
+    // точки — у координатах «світу», а не екрана
+    const mk = pad._createPoint.bind(pad);
+    pad._createPoint = (x, y, p) => { const pt = mk(x, y, p); pt.x = (pt.x - V.x) / V.s; pt.y = (pt.y - V.y) / V.s; return pt; };
+    // очищати завжди весь холст, незалежно від масштабу
+    const clr = pad.clear.bind(pad);
+    pad.clear = () => { const c = canvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); clr(); applyCtx(); };
+    setTool(tool);
+    try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(d)) pad.fromData(d); } catch (e) {}
+    pad.addEventListener('endStroke', () => { save(); syncHint(); });
+    new ResizeObserver(() => { if (!box.hidden) fit(); }).observe(area);
+    return true;
+  }
+
+  // ---- жести: два пальці — масштаб і зсув; «Рука» — зсув одним пальцем/мишкою ----
+  const ptrs = new Map();
+  let gesture = null, busy = false, beforeLen = 0;   // busy — жест триває, поки не піднято всі пальці
+  const local = e => { const r = area.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  function startGesture() {
+    busy = true;
+    const pts = [...ptrs.values()];
+    if (pts.length >= 2) {
+      const [a, b] = pts, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+      gesture = { kind:'pinch', d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s0: V.s, wx: (cx - V.x) / V.s, wy: (cy - V.y) / V.s };
+    } else gesture = { kind:'pan', px: pts[0][0], py: pts[0][1] };
+  }
+  area.addEventListener('pointerdown', e => {
+    if (!pad || e.target.closest('.zoombar')) return;
+    if (ptrs.size === 0) beforeLen = pad.toData().length;
+    ptrs.set(e.pointerId, local(e));
+    if (ptrs.size >= 2) {
+      // другий палець: скасовуємо лінію, яку встиг почати перший
+      padOff();
+      if (pad.toData().length > beforeLen) pad.fromData(pad.toData().slice(0, beforeLen));
+      e.stopPropagation(); startGesture();
+    } else if (panMode() || e.button === 1) {
+      e.preventDefault(); e.stopPropagation(); padOff(); area.classList.add('panning'); startGesture();
+    }
+    try { area.setPointerCapture(e.pointerId); } catch (_) {}
+  }, true);
+  area.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, local(e));
+    if (!gesture) return;
+    e.preventDefault();
+    const pts = [...ptrs.values()];
+    if (gesture.kind === 'pinch' && pts.length >= 2) {
+      const [a, b] = pts, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+      V.s = Math.min(MAX_S, Math.max(MIN_S, gesture.s0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / gesture.d0));
+      V.x = cx - gesture.wx * V.s; V.y = cy - gesture.wy * V.s;
+      redraw();
+    } else if (gesture.kind === 'pan') {
+      const [x, y] = pts[0];
+      V.x += x - gesture.px; V.y += y - gesture.py; gesture.px = x; gesture.py = y;
+      redraw();
+    }
+  });
+  const up = e => {
+    if (!ptrs.delete(e.pointerId)) return;
+    if (ptrs.size === 0) {
+      if (busy) { busy = false; gesture = null; area.classList.remove('panning'); penWidths(); if (!panMode()) pad.on(); }
+    } else if (gesture && gesture.kind === 'pinch') gesture = null;   // лишився один палець — не малюємо, поки не підніметься
+  };
+  area.addEventListener('pointerup', up);
+  area.addEventListener('pointercancel', up);
+  area.addEventListener('wheel', e => {
+    if (!pad) return;
+    e.preventDefault();
+    const [cx, cy] = local(e);
+    if (e.ctrlKey || e.metaKey) zoomAt(cx, cy, V.s * Math.exp(-e.deltaY * 0.01));   // щипок на тачпаді або Ctrl + колесо
+    else { V.x -= e.deltaX; V.y -= e.deltaY; redraw(); }
+  }, { passive:false });
+
+  document.getElementById('zoom-in').onclick = () => zoomAt(...center(), V.s * 1.25);
+  document.getElementById('zoom-out').onclick = () => zoomAt(...center(), V.s / 1.25);
+  zl.onclick = () => { V.s = 1; V.x = 0; V.y = 0; penWidths(); redraw(); };
+
+  // ---- відкрити / закрити ----
+  function open() {
+    box.hidden = false; openBtn.hidden = true; openBtn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('draft-on');
+    if (init()) { fit(); redraw(); syncHint(); }
+  }
+  function close() {
+    box.hidden = true; openBtn.hidden = false; openBtn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('draft-on'); openBtn.focus({ preventScroll:true });
+  }
+  function undo() { if (!pad) return; const d = pad.toData(); d.pop(); pad.fromData(d); save(); syncHint(); }
+
+  openBtn.onclick = open;
+  document.getElementById('draft-close').onclick = close;
+  document.getElementById('draft-undo').onclick = undo;
+  box.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+  clearBtn.onclick = () => {
+    if (!pad) return;
+    if (!clearArm) {   // друге натискання протягом 3 с — очищення
+      clearBtn.textContent = 'Точно?'; clearBtn.classList.add('warn');
+      clearArm = setTimeout(() => { clearArm = null; clearBtn.innerHTML = TRASH; clearBtn.classList.remove('warn'); }, 3000);
+      return;
+    }
+    clearTimeout(clearArm); clearArm = null; clearBtn.innerHTML = TRASH; clearBtn.classList.remove('warn');
+    pad.clear(); save(); syncHint();
+  };
+  document.addEventListener('keydown', e => {
+    if (box.hidden || e.target.closest('input')) return;
+    if (e.key === 'Escape') close();
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    else if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) { e.preventDefault(); zoomAt(...center(), V.s * 1.25); }
+    else if ((e.ctrlKey || e.metaKey) && e.key === '-') { e.preventDefault(); zoomAt(...center(), V.s / 1.25); }
+    else if (e.code === 'Space' && !spaceHand && !e.repeat && !e.target.closest('button')) { e.preventDefault(); spaceHand = true; setTool(tool); }
+  });
+  document.addEventListener('keyup', e => { if (e.code === 'Space' && spaceHand) { spaceHand = false; setTool(tool); } });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => setTool(tool));
+})();
+</script>
+
+</html>
