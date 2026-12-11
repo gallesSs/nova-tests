@@ -236,21 +236,59 @@ footer{font-size:13px;color:var(--muted);text-align:center}
 .calc .out{grid-column:1/-1;font:600 15px var(--mono);background:var(--oh-bg);border-radius:10px;padding:10px 12px;line-height:1.8;overflow-wrap:anywhere}
 .formula-box{font:700 17px var(--mono);text-align:center;padding:10px;border-radius:10px;background:var(--card);border:2px solid var(--oh);color:var(--oh)}
 @media (max-width:520px){.scheme{grid-template-columns:repeat(2,minmax(0,1fr))}.calc{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- хімічний вигляд: молекулярне тло, клітинки таблиці Менделєєва, колба ---- */
+body{background-image:none}
+.molbg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.molbg path,.molbg line{stroke:var(--grid);stroke-width:1.6;fill:none}
+.molbg circle{fill:var(--grid)}
+.head{position:relative}
+.brand{align-items:center;gap:14px 18px;flex-wrap:nowrap}
+.brand h1{font-size:clamp(28px,6.4vw,44px);line-height:1.05;min-width:0}
+.flask{width:96px;height:auto;flex:none}
+.flask .liq{fill:var(--oh)}
+.flask .glass{fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.flask .bub{fill:var(--card);opacity:.85;animation:bub 3.2s ease-in infinite}
+.flask .bub:nth-of-type(2){animation-delay:1.1s}.flask .bub:nth-of-type(3){animation-delay:2.1s}
+@keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.flask .bub{animation:none}}
+.ptrow{display:flex;gap:8px;flex-wrap:wrap}
+.el{display:inline-grid;grid-template-rows:auto 1fr auto;width:62px;height:70px;padding:4px 6px;border:2px solid var(--ink);border-radius:8px;background:var(--card);box-shadow:3px 3px 0 var(--ink);line-height:1;flex:none}
+.el .z{font:700 10px var(--mono);color:var(--muted)}
+.el .sy{font:700 24px var(--display);align-self:center;text-align:center;color:var(--tc,var(--oh))}
+.el .nm{font:600 8.5px var(--body);letter-spacing:-.02em;text-align:center;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el.sm{width:52px;height:58px}.el.sm .sy{font-size:19px}
+.sec>h2{display:flex;align-items:center;gap:14px}
+.card{border-radius:16px}
+.formula-box{border-style:dashed;background:var(--oh-bg)}
+.chain .s{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:6px 6px 12px 12px;box-shadow:2px 2px 0 var(--ink)}
+.chain .s.qm{border-color:var(--warn)}
+.tab svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2}
+@media (max-width:520px){.flask{width:64px}.el{width:54px;height:62px}.el .sy{font-size:21px}}
 </style>
+<svg class="molbg" aria-hidden="true"><defs><pattern id="hexmol" width="104" height="180" patternUnits="userSpaceOnUse">
+<path d="M26 0 L52 15 L52 45 L26 60 L0 45 L0 15 Z"/><path d="M78 90 L104 105 L104 135 L78 150 L52 135 L52 105 Z"/>
+<line x1="26" y1="60" x2="26" y2="90"/><line x1="52" y1="45" x2="78" y2="60"/><line x1="78" y1="60" x2="78" y2="90"/>
+<circle cx="26" cy="90" r="4"/><circle cx="78" cy="60" r="3"/><line x1="78" y1="150" x2="78" y2="180"/><circle cx="104" cy="15" r="3"/></pattern></defs>
+<rect width="100%" height="100%" fill="url(#hexmol)"/></svg>
 <div class="wrap">
   <header class="head">
     <div class="eyebrow">Хімія · 8 клас · Повторення перед самостійною</div>
-    <div class="brand"><h1>Підготовка до СР: ланцюжки, масова частка, кількість речовини</h1><span class="ohbadge" aria-hidden="true">n = m / M</span></div>
+    <div class="brand"><h1>Підготовка до СР: ланцюжки, масова частка, кількість речовини</h1>
+      <svg class="flask" viewBox="0 0 100 120" role="img" aria-label="Колба"><path class="liq" d="M22 98 L38 68 L62 68 L78 98 Q80 108 70 108 L30 108 Q20 108 22 98 Z"/>
+      <circle class="bub" cx="44" cy="96" r="4"/><circle class="bub" cx="56" cy="100" r="3"/><circle class="bub" cx="50" cy="92" r="2.5"/>
+      <path class="glass" d="M40 12 L40 46 L16 98 Q12 112 28 112 L72 112 Q88 112 84 98 L60 46 L60 12 M34 12 L66 12"/></svg></div>
+    <div class="ptrow" aria-hidden="true"><span class="el" style="--tc:var(--c-react)"><span class="z">20</span><span class="sy">Ca</span><span class="nm">Кальцій</span></span><span class="el" style="--tc:var(--c-stru)"><span class="z">26</span><span class="sy">Fe</span><span class="nm">Ферум</span></span><span class="el" style="--tc:var(--c-calc)"><span class="z">11</span><span class="sy">Na</span><span class="nm">Натрій</span></span><span class="el" style="--tc:var(--c-nom)"><span class="z">6</span><span class="sy">C</span><span class="nm">Карбон</span></span><span class="el" style="--tc:var(--c-prod)"><span class="z">16</span><span class="sy">S</span><span class="nm">Сульфур</span></span></div>
     <nav class="tabs" role="tablist" aria-label="Розділи">
-      <button class="tab" role="tab" data-v="teoriya" aria-selected="true">Теорія</button>
-      <button class="tab" role="tab" data-v="zadachi" aria-selected="false">Задачі</button>
-      <button class="tab" role="tab" data-v="test" aria-selected="false">Тест</button>
+      <button class="tab" role="tab" data-v="teoriya" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>Теорія</button>
+      <button class="tab" role="tab" data-v="zadachi" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 3v13a3 3 0 0 0 6 0V3M8 3h8M9 10h6"/></svg>Задачі</button>
+      <button class="tab" role="tab" data-v="test" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 3v6L4 19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2L15 9V3M8 3h8"/></svg>Тест</button>
     </nav>
   </header>
 
   <section id="v-teoriya" class="stack">
     <div class="card sec">
-      <h2>1. Генетичний зв'язок між класами</h2>
+      <h2><span class="el sm" style="--tc:var(--c-react)"><span class="z">20</span><span class="sy">Ca</span><span class="nm">Кальцій</span></span><span>1. Генетичний зв'язок між класами</span></h2>
       <p>Речовини різних класів можна перетворювати одну в одну. Ланцюжок таких перетворень, що починається з одного елемента, називають <b>генетичним рядом</b>.</p>
       <p><b>Генетичний ряд металу</b></p>
       <div class="scheme"><div>метал</div><div>основний оксид</div><div>основа</div><div>сіль</div><span class="x f">Ca → CaO → Ca(OH)₂ → CaCO₃</span></div>
@@ -271,7 +309,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     </div>
 
     <div class="card sec">
-      <h2>Спробуй: ланцюжки по кроках</h2>
+      <h2><span class="el sm" style="--tc:var(--c-prod)"><span class="z">29</span><span class="sy">Cu</span><span class="nm">Купрум</span></span><span>Спробуй: ланцюжки по кроках</span></h2>
       <p>Обери ланцюжок і натискай на стрілки — побачиш, що додати і яке рівняння.</p>
       <div class="seg" id="cw-seg"></div>
       <div class="chain" id="cw-chain" style="margin-top:12px"></div>
@@ -280,7 +318,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     </div>
 
     <div class="card sec">
-      <h2>2. Масова частка елемента в речовині</h2>
+      <h2><span class="el sm" style="--tc:var(--c-stru)"><span class="z">26</span><span class="sy">Fe</span><span class="nm">Ферум</span></span><span>2. Масова частка елемента в речовині</span></h2>
       <div class="formula-box">ω(E) = n · Ar(E) / Mr(речовини) · 100%</div>
       <p><b>n</b> — кількість атомів елемента у формулі (індекс), <b>Ar</b> — відносна атомна маса з таблиці Менделєєва, <b>Mr</b> — відносна молекулярна маса всієї речовини.</p>
       <div class="example"><b>Приклад: ω(Fe) у Fe₂O₃</b>
@@ -290,7 +328,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     </div>
 
     <div class="card sec">
-      <h2>3. Масова частка речовини в розчині</h2>
+      <h2><span class="el sm" style="--tc:var(--c-calc)"><span class="z">11</span><span class="sy">Na</span><span class="nm">Натрій</span></span><span>3. Масова частка речовини в розчині</span></h2>
       <div class="formula-box">ω = m(речовини) / m(розчину) · 100%</div>
       <div class="formula-box">m(розчину) = m(речовини) + m(води)</div>
       <div class="example"><b>Приклад:</b> 20 г солі розчинили у 180 г води. m(розчину) = 20 + 180 = 200 г. ω = 20 / 200 · 100% = <b>10%</b>.
@@ -306,7 +344,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     </div>
 
     <div class="card sec">
-      <h2>4. Кількість речовини</h2>
+      <h2><span class="el sm" style="--tc:var(--c-nom)"><span class="z">6</span><span class="sy">C</span><span class="nm">Карбон</span></span><span>4. Кількість речовини</span></h2>
       <div class="formula-box">n = m / M &nbsp;&nbsp;·&nbsp;&nbsp; n = N / Nₐ</div>
       <ul class="steps">
         <li><b>n</b> — кількість речовини, моль.</li>
