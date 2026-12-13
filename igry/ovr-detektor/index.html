@@ -1,0 +1,164 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style>
+<title>ОВР-детектор</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Manrope:wght@500;700&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+:root{--paper:#f5f8f8;--grid:#e0e8e8;--ink:#13201f;--muted:#576867;--card:#fff;--line:#d1dcdb;--acc:#0b7a74;--acc-bg:#def1ef;--ok:#1d7a3a;--ok-bg:#e1f3e6;--bad:#b3261e;--bad-bg:#fbe4e2;--ox:#b3261e;--red:#1f5fbf}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111716;--grid:#1b2423;--ink:#ecf3f2;--muted:#98a9a7;--card:#182120;--line:#2a3634;--acc:#4fc6bd;--acc-bg:#143331;--ok:#6fd08b;--ok-bg:#16301f;--bad:#ff8a80;--bad-bg:#3a1a18;--ox:#ff8a80;--red:#8ab4ff;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111716;--grid:#1b2423;--ink:#ecf3f2;--muted:#98a9a7;--card:#182120;--line:#2a3634;--acc:#4fc6bd;--acc-bg:#143331;--ok:#6fd08b;--ok-bg:#16301f;--bad:#ff8a80;--bad-bg:#3a1a18;--ox:#ff8a80;--red:#8ab4ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Manrope",system-ui,sans-serif;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+.eyebrow{font:700 12px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 clamp(26px,7vw,40px)/1.1 "Unbounded",system-ui,sans-serif;margin:6px 0 8px}
+p{margin:0;color:var(--muted)}
+a{color:var(--acc)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:18px;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;justify-content:space-between;font:700 13px "JetBrains Mono",monospace;color:var(--muted)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.eq{font:700 clamp(18px,5vw,24px)/1.4 "JetBrains Mono",monospace;text-align:center;padding:14px 6px;border:2px dashed var(--line);border-radius:10px;overflow-wrap:anywhere}
+.q{font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+button{font:700 15px "Manrope",system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer;min-height:44px}
+button:hover:not(:disabled){background:var(--acc-bg)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{cursor:default;opacity:.75}
+button.f{font-family:"JetBrains Mono",monospace}
+button.ok{background:var(--ok-bg);border-color:var(--ok);opacity:1}
+button.bad{background:var(--bad-bg);border-color:var(--bad);opacity:1}
+.btn{background:var(--ink);color:var(--paper)}.btn:hover:not(:disabled){background:var(--acc);color:#fff}
+.fb{border-radius:10px;padding:12px 14px;font-size:15px}
+.fb.ok{background:var(--ok-bg)}.fb.bad{background:var(--bad-bg)}
+.fb b{display:block;margin-bottom:4px}
+.ox{color:var(--ox);font-weight:700}.rd{color:var(--red);font-weight:700}
+.mono{font-family:"JetBrains Mono",monospace}
+.big{font:700 44px "Unbounded",system-ui,sans-serif}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700}
+input{font:500 16px "Manrope",system-ui,sans-serif;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink)}
+ol{margin:0;padding-left:22px;font-size:14.5px}ol li{margin:3px 0}
+.hint{font-size:14px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+  <header><div class="eyebrow">Хімія 8–11 · <a href="../">усі ігри</a></div><h1>🕵️ ОВР-детектор</h1>
+  <p>10 реакцій. Спершу визнач, чи це окисно-відновна реакція (чи змінюються ступені окиснення). Якщо так — знайди окисник. 2–4 хвилини.</p></header>
+
+  <section class="card" id="start">
+    <p>Як рахуються бали: для ОВР — 1 бал за «так» і ще 1 за правильний окисник; для реакції без зміни ступенів окиснення — 1 бал за «ні».</p>
+    <p class="hint">Підказка: окисник <span class="ox">приймає електрони</span>, його ступінь окиснення <span class="ox">знижується</span>; відновник <span class="rd">віддає електрони</span>, ступінь окиснення <span class="rd">зростає</span>.</p>
+    <div><button class="btn" id="go">Почати розслідування</button></div>
+  </section>
+
+  <section class="card" id="game" hidden>
+    <div class="bar"><span id="num"></span><span id="pts"></span></div>
+    <div class="prog"><i id="pr"></i></div>
+    <div class="eq" id="eq"></div>
+    <div class="q" id="q"></div>
+    <div class="opts" id="opts"></div>
+    <div id="fb"></div>
+    <div><button class="btn" id="next" hidden>Далі →</button></div>
+  </section>
+
+  <section class="card" id="end" hidden>
+    <div class="eyebrow">Результат</div>
+    <div class="big" id="score"></div>
+    <p id="verdict"></p>
+    <ol id="log"></ol>
+    <label class="field">Ім'я та прізвище<input id="name" placeholder="Як тебе звати" autocomplete="name"></label>
+    <div class="opts"><button class="btn" id="send">Надіслати результат вчителю</button><button id="again">Зіграти ще раз</button></div>
+    <div class="hint" id="st" aria-live="polite"></div>
+  </section>
+  <footer>Хімія з Артуром Валентиновичем · NovaШкола</footer>
+</div>
+<script>
+const SHEET_URL='https://script.google.com/macros/s/AKfycbwJt0FC8AbiZQi9ZByBeCdRuD8BOnVZMpK2fuoZ2KJNqt8k7bayhczqiv_50-ftWhumeA/exec';
+const GAME='ОВР-детектор';
+// redox: ox = index of oxidizer among reactants, ex = explanation
+const POOL=[
+ {eq:'2Mg + O₂ → 2MgO',r:['Mg','O₂'],redox:true,ox:1,ex:'<span class="rd">Mg⁰ → Mg⁺²</span> (віддає 2e⁻, відновник); <span class="ox">O⁰ → O⁻²</span> (приймає e⁻, окисник).'},
+ {eq:'Zn + 2HCl → ZnCl₂ + H₂↑',r:['Zn','HCl'],redox:true,ox:1,ex:'<span class="rd">Zn⁰ → Zn⁺²</span> (відновник); <span class="ox">H⁺¹ → H⁰</span> — окисник HCl (за рахунок Гідрогену).'},
+ {eq:'Fe + CuSO₄ → FeSO₄ + Cu',r:['Fe','CuSO₄'],redox:true,ox:1,ex:'<span class="rd">Fe⁰ → Fe⁺²</span> (відновник); <span class="ox">Cu⁺² → Cu⁰</span> — окисник CuSO₄.'},
+ {eq:'CuO + H₂ →(t) Cu + H₂O',r:['CuO','H₂'],redox:true,ox:0,ex:'<span class="ox">Cu⁺² → Cu⁰</span> — окисник CuO; <span class="rd">H⁰ → H⁺¹</span> — відновник H₂.'},
+ {eq:'Cl₂ + 2KBr → 2KCl + Br₂',r:['Cl₂','KBr'],redox:true,ox:0,ex:'<span class="ox">Cl⁰ → Cl⁻¹</span> — окисник Cl₂; <span class="rd">Br⁻¹ → Br⁰</span> — відновник KBr.'},
+ {eq:'4NH₃ + 3O₂ → 2N₂ + 6H₂O',r:['NH₃','O₂'],redox:true,ox:1,ex:'<span class="rd">N⁻³ → N⁰</span> — відновник NH₃; <span class="ox">O⁰ → O⁻²</span> — окисник O₂.'},
+ {eq:'Fe₂O₃ + 3CO →(t) 2Fe + 3CO₂',r:['Fe₂O₃','CO'],redox:true,ox:0,ex:'<span class="ox">Fe⁺³ → Fe⁰</span> — окисник Fe₂O₃; <span class="rd">C⁺² → C⁺⁴</span> — відновник CO. Так добувають чавун у домні.'},
+ {eq:'2Na + 2H₂O → 2NaOH + H₂↑',r:['Na','H₂O'],redox:true,ox:1,ex:'<span class="rd">Na⁰ → Na⁺¹</span> (відновник); <span class="ox">H⁺¹ → H⁰</span> — окисник H₂O.'},
+ {eq:'2Al + 3S →(t) Al₂S₃',r:['Al','S'],redox:true,ox:1,ex:'<span class="rd">Al⁰ → Al⁺³</span> (відновник); <span class="ox">S⁰ → S⁻²</span> — окисник S.'},
+ {eq:'NaOH + HCl → NaCl + H₂O',redox:false,ex:'Нейтралізація: Na⁺¹, O⁻², H⁺¹, Cl⁻¹ — жоден ступінь окиснення не змінився.'},
+ {eq:'CaCO₃ →(t) CaO + CO₂↑',redox:false,ex:'Розклад: Ca⁺², C⁺⁴, O⁻² — і до, і після реакції ті самі.'},
+ {eq:'BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl',redox:false,ex:'Реакція обміну: йони просто міняються партнерами, ступені окиснення не змінюються.'},
+ {eq:'CuO + H₂SO₄ → CuSO₄ + H₂O',redox:false,ex:'Основний оксид + кислота: Cu⁺² лишається Cu⁺², S⁺⁶ лишається S⁺⁶.'},
+ {eq:'SO₃ + H₂O → H₂SO₄',redox:false,ex:'Сполучення, але не ОВР: S⁺⁶ → S⁺⁶. Не кожна реакція сполучення — окисно-відновна!'},
+ {eq:'2Fe(OH)₃ →(t) Fe₂O₃ + 3H₂O',redox:false,ex:'Розклад гідроксиду: Fe⁺³ лишається Fe⁺³.'}
+];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S;
+function maxOf(t){return t.reduce((s,x)=>s+(x.redox?2:1),0)}
+function start(){
+  const red=shuffle(POOL.filter(x=>x.redox)).slice(0,6), non=shuffle(POOL.filter(x=>!x.redox)).slice(0,4);
+  S={tasks:shuffle(red.concat(non)),i:0,got:0,log:[]};
+  $('start').hidden=true;$('end').hidden=true;$('game').hidden=false;show();
+}
+function show(){
+  const t=S.tasks[S.i];
+  $('num').textContent=`Реакція ${S.i+1} / ${S.tasks.length}`;$('pts').textContent=`Бали: ${S.got}`;
+  $('pr').style.width=(S.i/S.tasks.length*100)+'%';
+  $('eq').textContent=t.eq;$('q').textContent='Це окисно-відновна реакція?';$('fb').innerHTML='';$('next').hidden=true;
+  const o=$('opts');o.innerHTML='';
+  [['Так, ОВР',true],['Ні, не ОВР',false]].forEach(([lab,v])=>{const b=document.createElement('button');b.textContent=lab;b.onclick=()=>step1(v,b);o.appendChild(b)});
+}
+function lock(){[...$('opts').children].forEach(b=>b.disabled=true)}
+function step1(v,b){
+  const t=S.tasks[S.i];lock();
+  if(v!==t.redox){b.classList.add('bad');finish(false,0,v?'так':'ні');return}
+  b.classList.add('ok');S.got++;
+  if(!t.redox){finish(true,1,'ні');return}
+  $('pts').textContent=`Бали: ${S.got}`;
+  $('q').textContent='Правильно, це ОВР! Яка речовина — окисник?';
+  const o=$('opts');o.innerHTML='';
+  t.r.forEach((f,k)=>{const bb=document.createElement('button');bb.className='f';bb.textContent=f;bb.onclick=()=>step2(k,bb);o.appendChild(bb)});
+}
+function step2(k,b){
+  const t=S.tasks[S.i];lock();
+  const ok=k===t.ox;b.classList.add(ok?'ok':'bad');
+  if(!ok)[...$('opts').children][t.ox].classList.add('ok');
+  if(ok)S.got++;
+  finish(ok,ok?2:1,'окисник '+t.r[k]);
+}
+function finish(ok,pts,given){
+  const t=S.tasks[S.i];
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'✓ Вірно':'✗ Не зовсім'}</b>${t.redox?'':'Це не ОВР. '}${t.ex}</div>`;
+  S.log.push({eq:t.eq,pts,max:t.redox?2:1,given,right:t.redox?'ОВР, окисник '+t.r[t.ox]:'не ОВР'});
+  $('pts').textContent=`Бали: ${S.got}`;
+  $('next').hidden=false;$('next').textContent=S.i===S.tasks.length-1?'Результат →':'Далі →';$('next').focus();
+}
+function next(){S.i++;if(S.i<S.tasks.length)show();else end()}
+function mark(){return Math.max(1,Math.round(S.got/maxOf(S.tasks)*12))}
+function end(){
+  const max=maxOf(S.tasks);$('game').hidden=true;$('end').hidden=false;
+  $('score').textContent=`${S.got} / ${max}`;
+  const m=mark();
+  $('verdict').textContent=m>=10?`Оцінка ${m}/12. Детектив рівня Шерлока: окисники від тебе не сховаються.`:m>=7?`Оцінка ${m}/12. Непогано! Переглянь помилки нижче — і спробуй ще раз.`:`Оцінка ${m}/12. Розстав ступені окиснення над кожним елементом — і все стане видно. Спробуй ще раз.`;
+  $('log').innerHTML=S.log.map(l=>`<li><span class="mono">${l.eq}</span> — ${l.pts}/${l.max}${l.pts<l.max?` <span class="hint">(правильно: ${l.right})</span>`:''}</li>`).join('');
+  $('st').textContent='';$('send').disabled=false;
+}
+let NAME='';try{NAME=localStorage.getItem('nova_name')||''}catch(e){}
+$('name').value=NAME;
+$('name').oninput=()=>{NAME=$('name').value;try{localStorage.setItem('nova_name',NAME)}catch(e){}};
+$('send').onclick=()=>{
+  const n=$('name').value.trim();
+  if(!n){$('st').textContent="Спершу впиши ім'я.";$('name').focus();return}
+  try{localStorage.setItem('nova_name',n)}catch(e){}
+  const max=maxOf(S.tasks);
+  const details=`Гра: ${GAME}\n`+S.log.map((l,i)=>`${i+1}. ${l.eq}: ${l.pts}/${l.max}${l.pts<l.max?` ✗ відповідь «${l.given}», правильно «${l.right}»`:' ✓'}`).join('\n');
+  $('send').disabled=true;$('st').textContent='Надсилаю…';
+  fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({name:n,cls:'гра',topic:'Гра: '+GAME,score:`${S.got}/${max}`,mark:mark(),details})})
+   .then(()=>{$('st').textContent='Надіслано вчителю ✓'})
+   .catch(()=>{$('st').textContent='Не вдалося надіслати. Спробуй ще раз.';$('send').disabled=false});
+};
+$('go').onclick=start;$('again').onclick=start;$('next').onclick=next;
+</script>
+</body></html>
