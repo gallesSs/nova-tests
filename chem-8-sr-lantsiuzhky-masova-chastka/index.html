@@ -628,7 +628,7 @@ function fb() {
 /* ---------- тест ---------- */
 const T = { phase:'start', name:'', cls:'', tasks:[], i:0, sent:'' };
 try { T.name = localStorage.getItem('nova_name') || ''; } catch (e) {}
-const TEST_PLAN = [['th', 2], ['chMiss', 3], ['chReag', 2], ['chSum', 1], ['wel', 3], ['sol', 4], ['n', 4], ['mix', 1]];
+const TEST_PLAN = [['th', 3], ['chMiss', 4], ['chReag', 4], ['chSum', 2], ['wel', 5], ['sol', 6], ['n', 4], ['mix', 2]];
 function makeTest() {
   const out = [], seen = new Set();
   TEST_PLAN.forEach(([k, n]) => { let g = 0; while (n > 0 && g++ < 200) { const t = GEN[k](); if (seen.has(t.q)) continue; seen.add(t.q); t.a2 = null; out.push(t); n--; } });
@@ -637,7 +637,7 @@ function makeTest() {
 function renderTest() {
   const v = $('v-test');
   if (T.phase === 'start') {
-    v.innerHTML = `<div class="card stack"><div><div class="eyebrow">20 завдань · 20 балів · без підказок</div><h2 style="margin-top:4px">Самостійна робота</h2></div>
+    v.innerHTML = `<div class="card stack"><div><div class="eyebrow">30 завдань · 30 балів · без підказок</div><h2 style="margin-top:4px">Самостійна робота</h2></div>
       <p>Генетичний зв'язок (ланцюжки), масова частка елемента, масова частка в розчині, кількість речовини. Числові відповіді пиши через кому або крапку. Тримай поруч чернетку й таблицю Менделєєва. Результат прийде вчителю.</p>
       <div class="row"><label class="field">Ім'я та прізвище<input id="t-name" value="${esc(T.name)}" autocomplete="name"></label><label class="field">Клас<input id="t-cls" value="${esc(T.cls)}" inputmode="numeric"></label></div>
       <div class="err" id="t-err"></div><div class="actions"><button class="btn" id="t-go">Почати тест</button></div></div>`;
