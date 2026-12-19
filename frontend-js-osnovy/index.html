@@ -229,6 +229,17 @@ code.i{font:600 .92em var(--mono);background:var(--js-bg);color:var(--ink);paddi
 .q pre.code{font-size:14px}
 .opt code.i{background:transparent;padding:0}
 .inrow input{font-family:var(--mono)}
+.ed{width:100%;min-height:220px;resize:vertical;background:var(--code-bg);color:var(--code-ink);font:500 14.5px/1.55 var(--mono);border:2px solid var(--ink);border-radius:10px;padding:12px 14px;tab-size:2;white-space:pre;overflow:auto}
+.ed:focus{outline:3px solid var(--js);outline-offset:1px}
+.klist{display:flex;flex-wrap:wrap;gap:6px}
+.klist button{font:700 13px var(--mono);min-width:38px;padding:6px 8px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.klist button.cur{border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.klist button.ok{background:var(--ok-bg,#dcf1e2);border-color:var(--ok,#2f8a4c)}
+.tests{display:flex;flex-direction:column;gap:6px;font:500 14px var(--mono)}
+.tests .t{padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);overflow-wrap:anywhere}
+.tests .t.ok{border-color:var(--ok,#2f8a4c)}.tests .t.bad{border-color:var(--bad,#c23b3b)}
+.cons{background:var(--code-bg);color:var(--code-ink);font:500 13px var(--mono);border-radius:8px;padding:8px 12px;white-space:pre-wrap;max-height:160px;overflow:auto}
+.lvl{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 </style>
 <div class="wrap">
   <header class="head">
@@ -238,6 +249,7 @@ code.i{font:600 .92em var(--mono);background:var(--js-bg);color:var(--ink);paddi
     <nav class="tabs" role="tablist" aria-label="Розділи">
       <button class="tab" role="tab" data-v="shpora" aria-selected="true">Шпаргалка</button>
       <button class="tab" role="tab" data-v="zadachi" aria-selected="false">Тренування</button>
+      <button class="tab" role="tab" data-v="kod" aria-selected="false">Код</button>
       <button class="tab" role="tab" data-v="test" aria-selected="false">Тест</button>
     </nav>
   </header>
@@ -307,6 +319,11 @@ console.<span class="f">log</span>(<span class="f">sum</span>(<span class="n">2<
   <section id="v-zadachi" class="stack" hidden>
     <div class="card stack"><div class="seg" id="pseg"></div><div class="hint" id="pstat"></div></div>
     <div class="card task" id="ptask"></div>
+  </section>
+  <section id="v-kod" class="stack" hidden>
+    <div class="card stack"><p>Пишеш функцію сам — сайт запускає її на кількох прикладах і показує, що пройшло. <b>console.log</b> теж працює — вивід буде внизу.</p><div class="klist" id="k-list"></div><div class="hint" id="k-stat"></div></div>
+    <div class="card task stack" id="k-task"></div>
+    <div class="card stack"><div class="row"><label class="field">Ім'я<input id="k-name" autocomplete="name"></label></div><div class="actions"><button class="btn" id="k-send">Надіслати Артуру мої розв'язки</button></div><div class="hint" id="k-sent"></div></div>
   </section>
   <section id="v-test" class="stack" hidden></section>
   <footer>Фронтенд з Артуром · уроки програмування</footer>
@@ -469,11 +486,98 @@ function send() {
     .then(() => { T.sent = 'ok'; if (T.phase === 'done') renderTest(); }).catch(() => { T.sent = 'fail'; if (T.phase === 'done') renderTest(); });
 }
 
+
+/* ---------- задачі з нуля ---------- */
+const KT = [
+ { f:'sum', lvl:'легко', t:'Сума двох чисел', d:'Напиши функцію <code class="i">sum(a, b)</code>, яка повертає суму двох чисел.', start:'function sum(a, b) {\n  \n}', tests:[[[2, 3], 5], [[-1, 1], 0], [[10, 25], 35]], hint:'return a + b;', sol:'function sum(a, b) {\n  return a + b;\n}' },
+ { f:'greet', lvl:'легко', t:'Привітання', d:'Напиши <code class="i">greet(name)</code>, яка повертає рядок <code class="i">"Привіт, ІМ\'Я!"</code>. Наприклад, greet("Соня") → "Привіт, Соня!"', start:'function greet(name) {\n  \n}', tests:[[['Соня'], 'Привіт, Соня!'], [['Єгор'], 'Привіт, Єгор!']], hint:'Склей рядки через +: "Привіт, " + name + "!"', sol:'function greet(name) {\n  return "Привіт, " + name + "!";\n}' },
+ { f:'toF', lvl:'легко', t:'Цельсій → Фаренгейт', d:'Напиши <code class="i">toF(c)</code>: переводить температуру з °C у °F за формулою F = C · 9 / 5 + 32.', start:'function toF(c) {\n  \n}', tests:[[[0], 32], [[100], 212], [[-40], -40], [[25], 77]], hint:'return c * 9 / 5 + 32;', sol:'function toF(c) {\n  return c * 9 / 5 + 32;\n}' },
+ { f:'isEven', lvl:'легко', t:'Парне чи ні', d:'Напиши <code class="i">isEven(n)</code>: повертає <code class="i">true</code>, якщо число парне, і <code class="i">false</code> — якщо ні.', start:'function isEven(n) {\n  \n}', tests:[[[4], true], [[7], false], [[0], true], [[-3], false]], hint:'Парне число ділиться на 2 без остачі: n % 2 === 0', sol:'function isEven(n) {\n  return n % 2 === 0;\n}' },
+ { f:'max', lvl:'легко', t:'Більше з двох', d:'Напиши <code class="i">max(a, b)</code>, яка повертає більше з двох чисел. <b>Без</b> Math.max — через if.', start:'function max(a, b) {\n  \n}', tests:[[[3, 8], 8], [[10, 2], 10], [[5, 5], 5], [[-4, -9], -4]], hint:'if (a > b) return a; інакше return b;', sol:'function max(a, b) {\n  if (a > b) {\n    return a;\n  }\n  return b;\n}', ban:/Math\.max/ },
+ { f:'abs', lvl:'легко', t:'Модуль числа', d:'Напиши <code class="i">abs(n)</code> — модуль числа (від\'ємне стає додатним). <b>Без</b> Math.abs.', start:'function abs(n) {\n  \n}', tests:[[[-7], 7], [[5], 5], [[0], 0]], hint:'Якщо n < 0 — повертай -n.', sol:'function abs(n) {\n  if (n < 0) return -n;\n  return n;\n}', ban:/Math\.abs/ },
+ { f:'grade', lvl:'середньо', t:'Оцінка за балами', d:'Напиши <code class="i">grade(score)</code>: 90 і більше → <code class="i">"A"</code>, 75–89 → <code class="i">"B"</code>, 60–74 → <code class="i">"C"</code>, менше 60 → <code class="i">"F"</code>.', start:'function grade(score) {\n  \n}', tests:[[[95], 'A'], [[90], 'A'], [[80], 'B'], [[75], 'B'], [[60], 'C'], [[59], 'F'], [[0], 'F']], hint:'if / else if, від більшого до меншого: if (score >= 90) ... else if (score >= 75) ...', sol:'function grade(score) {\n  if (score >= 90) return "A";\n  else if (score >= 75) return "B";\n  else if (score >= 60) return "C";\n  else return "F";\n}' },
+ { f:'minOfThree', lvl:'середньо', t:'Найменше з трьох', d:'Напиши <code class="i">minOfThree(a, b, c)</code> — повертає найменше з трьох чисел. Без Math.min.', start:'function minOfThree(a, b, c) {\n  \n}', tests:[[[3, 1, 2], 1], [[5, 9, 7], 5], [[8, 6, 4], 4], [[2, 2, 3], 2]], hint:'Заведи змінну min = a, потім порівняй її з b і з c.', sol:'function minOfThree(a, b, c) {\n  let min = a;\n  if (b < min) min = b;\n  if (c < min) min = c;\n  return min;\n}', ban:/Math\.min/ },
+ { f:'sumTo', lvl:'середньо', t:'Сума від 1 до n', d:'Напиши <code class="i">sumTo(n)</code> — сума всіх чисел від 1 до n <b>через цикл</b>. sumTo(4) = 1 + 2 + 3 + 4 = 10.', start:'function sumTo(n) {\n  \n}', tests:[[[4], 10], [[1], 1], [[10], 55], [[100], 5050]], hint:'let sum = 0; for (let i = 1; i <= n; i++) { sum += i; } return sum;', sol:'function sumTo(n) {\n  let sum = 0;\n  for (let i = 1; i <= n; i++) {\n    sum += i;\n  }\n  return sum;\n}' },
+ { f:'repeat', lvl:'середньо', t:'Повтор рядка', d:'Напиши <code class="i">repeat(s, n)</code> — повертає рядок s, повторений n разів. repeat("ab", 3) → "ababab". Через цикл, без .repeat().', start:'function repeat(s, n) {\n  \n}', tests:[[['ab', 3], 'ababab'], [['*', 5], '*****'], [['hi', 0], '']], hint:'let res = ""; у циклі n разів res += s;', sol:'function repeat(s, n) {\n  let res = "";\n  for (let i = 0; i < n; i++) {\n    res += s;\n  }\n  return res;\n}', ban:/\.repeat\(/ },
+ { f:'countEven', lvl:'середньо', t:'Скільки парних', d:'Напиши <code class="i">countEven(a, b)</code> — скільки парних чисел від a до b включно. countEven(1, 6) → 3 (2, 4, 6).', start:'function countEven(a, b) {\n  \n}', tests:[[[1, 6], 3], [[2, 2], 1], [[3, 3], 0], [[0, 10], 6]], hint:'Цикл від a до b, лічильник count++ коли i % 2 === 0.', sol:'function countEven(a, b) {\n  let count = 0;\n  for (let i = a; i <= b; i++) {\n    if (i % 2 === 0) count++;\n  }\n  return count;\n}' },
+ { f:'power', lvl:'середньо', t:'Степінь через цикл', d:'Напиши <code class="i">power(base, exp)</code> — base у степені exp (exp ≥ 0) <b>через цикл</b>, без ** і Math.pow.', start:'function power(base, exp) {\n  \n}', tests:[[[2, 3], 8], [[5, 0], 1], [[3, 4], 81], [[10, 2], 100]], hint:'let res = 1; exp разів множ res *= base.', sol:'function power(base, exp) {\n  let res = 1;\n  for (let i = 0; i < exp; i++) {\n    res *= base;\n  }\n  return res;\n}', ban:/\*\*|Math\.pow/ },
+ { f:'factorial', lvl:'складно', t:'Факторіал', d:'Напиши <code class="i">factorial(n)</code> = 1 · 2 · 3 · … · n. factorial(0) = 1.', start:'function factorial(n) {\n  \n}', tests:[[[0], 1], [[1], 1], [[5], 120], [[7], 5040]], hint:'Як sumTo, тільки множення і стартове значення 1.', sol:'function factorial(n) {\n  let res = 1;\n  for (let i = 2; i <= n; i++) {\n    res *= i;\n  }\n  return res;\n}' },
+ { f:'fizzBuzz', lvl:'складно', t:'FizzBuzz', d:'Напиши <code class="i">fizzBuzz(n)</code>: якщо n ділиться на 3 і на 5 → <code class="i">"FizzBuzz"</code>, тільки на 3 → <code class="i">"Fizz"</code>, тільки на 5 → <code class="i">"Buzz"</code>, інакше — саме число n.', start:'function fizzBuzz(n) {\n  \n}', tests:[[[15], 'FizzBuzz'], [[9], 'Fizz'], [[10], 'Buzz'], [[7], 7], [[30], 'FizzBuzz']], hint:'Перевірку на 15 (і на 3, і на 5) став ПЕРШОЮ — інакше спрацює "Fizz".', sol:'function fizzBuzz(n) {\n  if (n % 3 === 0 && n % 5 === 0) return "FizzBuzz";\n  if (n % 3 === 0) return "Fizz";\n  if (n % 5 === 0) return "Buzz";\n  return n;\n}' },
+ { f:'sumOdd', lvl:'складно', t:'Сума непарних', d:'Напиши <code class="i">sumOdd(n)</code> — сума всіх <b>непарних</b> чисел від 1 до n. sumOdd(7) = 1 + 3 + 5 + 7 = 16.', start:'function sumOdd(n) {\n  \n}', tests:[[[7], 16], [[1], 1], [[10], 25], [[2], 1]], hint:'Цикл з кроком 2: for (let i = 1; i <= n; i += 2) — або перевірка i % 2 !== 0.', sol:'function sumOdd(n) {\n  let sum = 0;\n  for (let i = 1; i <= n; i += 2) {\n    sum += i;\n  }\n  return sum;\n}' },
+ { f:'isPrime', lvl:'складно', t:'Просте число', d:'Напиши <code class="i">isPrime(n)</code>: true, якщо n — просте (ділиться лише на 1 і на себе), інакше false. 1 — не просте.', start:'function isPrime(n) {\n  \n}', tests:[[[2], true], [[7], true], [[9], false], [[1], false], [[13], true], [[15], false], [[97], true]], hint:'Якщо n < 2 → false. Цикл i від 2 до n - 1: якщо n % i === 0 → return false. Після циклу → true.', sol:'function isPrime(n) {\n  if (n < 2) return false;\n  for (let i = 2; i < n; i++) {\n    if (n % i === 0) return false;\n  }\n  return true;\n}' },
+];
+const K = { i:0, solved:{}, code:{}, last:{}, show:{} };
+try { const d = JSON.parse(localStorage.getItem('js_kod') || '{}'); Object.assign(K.solved, d.solved || {}); Object.assign(K.code, d.code || {}); } catch (e) {}
+const kSave = () => { try { localStorage.setItem('js_kod', JSON.stringify({ solved:K.solved, code:K.code })); } catch (e) {} };
+const fmtV = v => typeof v === 'string' ? JSON.stringify(v) : String(v);
+function kList() { $('k-list').innerHTML = KT.map((t, i) => `<button class="${i === K.i ? 'cur' : ''} ${K.solved[t.f] ? 'ok' : ''}" data-i="${i}" title="${esc(t.t)}">${K.solved[t.f] ? '✓' : i + 1}</button>`).join('');
+  $('k-list').querySelectorAll('button').forEach(b => b.onclick = () => { K.i = +b.dataset.i; kRender(); });
+  $('k-stat').textContent = `Розв'язано: ${Object.keys(K.solved).length} з ${KT.length}`; }
+function kRender() {
+  const t = KT[K.i], box = $('k-task'); kList();
+  const r = K.last[t.f];
+  box.innerHTML = `<div class="tline"><span class="tag">${K.i + 1}. ${esc(t.t)}</span><span class="lvl">${t.lvl}</span></div><div class="q" style="font-size:17px">${t.d}</div>
+    <textarea class="ed" id="k-ed" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(K.code[t.f] ?? t.start)}</textarea>
+    <div class="actions"><button class="btn" id="k-run">▶ Запустити і перевірити</button><button class="btn ghost" id="k-hint">Підказка</button><button class="btn ghost" id="k-sol">Показати розв'язок</button><button class="btn ghost" id="k-reset">Скинути</button></div>
+    <div id="k-out">${r ? kOut(r) : `<div class="hint">Приклади перевірки: ${t.tests.slice(0, 2).map(([a, e]) => `${ic(t.f + '(' + a.map(fmtV).join(', ') + ')')} → ${ic(fmtV(e))}`).join(', ')}</div>`}</div>
+    ${K.show[t.f] === 'hint' ? `<div class="solbox"><b>Підказка</b><p>${esc(t.hint)}</p></div>` : ''}${K.show[t.f] === 'sol' ? `<div class="solbox"><b>Один з правильних розв'язків</b>${code(t.sol)}</div>` : ''}
+    <div class="actions"><button class="btn ghost" id="k-prev" ${K.i ? '' : 'disabled'}>← Попередня</button><button class="btn ghost" id="k-next" ${K.i < KT.length - 1 ? '' : 'disabled'}>Наступна →</button></div>`;
+  const ed = $('k-ed');
+  ed.oninput = () => { K.code[t.f] = ed.value; kSave(); };
+  ed.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); const s = ed.selectionStart; ed.setRangeText('  ', s, ed.selectionEnd, 'end'); ed.oninput(); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) kRun(); };
+  $('k-run').onclick = kRun;
+  $('k-hint').onclick = () => { K.show[t.f] = 'hint'; kRender(); };
+  $('k-sol').onclick = () => { K.show[t.f] = 'sol'; kRender(); };
+  $('k-reset').onclick = () => { delete K.code[t.f]; delete K.last[t.f]; kSave(); kRender(); };
+  $('k-prev').onclick = () => { K.i--; kRender(); }; $('k-next').onclick = () => { K.i++; kRender(); };
+}
+function kOut(r) {
+  if (r.err) return `<div class="fb bad"><b>${esc(r.err)}</b></div>${r.log ? `<div class="cons">${esc(r.log)}</div>` : ''}`;
+  const all = r.res.every(x => x.ok);
+  return `<div class="fb ${all ? 'ok' : 'bad'}"><b>${all ? 'Усі перевірки пройдено! 🎉' : `Пройдено ${r.res.filter(x => x.ok).length} з ${r.res.length}`}</b></div>
+    <div class="tests">${r.res.map(x => `<div class="t ${x.ok ? 'ok' : 'bad'}">${x.ok ? '✓' : '✗'} ${esc(x.call)} → ${esc(x.got)}${x.ok ? '' : ` <span class="hint">(очікувалось ${esc(x.exp)})</span>`}</div>`).join('')}</div>
+    ${r.log ? `<div class="lvl" style="margin-top:6px">console.log:</div><div class="cons">${esc(r.log)}</div>` : ''}`;
+}
+const WORKER = `onmessage = e => { const { src, f, tests } = e.data; const log = [];
+  const fmt = v => typeof v === 'string' ? JSON.stringify(v) : String(v);
+  const console = { log: (...a) => { if (log.length < 50) log.push(a.map(x => typeof x === 'string' ? x : fmt(x)).join(' ')); } };
+  let fn; try { fn = new Function('console', src + '\\n;return typeof ' + f + ' === "function" ? ' + f + ' : undefined;')(console); }
+  catch (err) { postMessage({ err: 'Помилка в коді: ' + err.message, log: log.join('\\n') }); return; }
+  if (!fn) { postMessage({ err: 'Не знайшов функцію ' + f + '. Перевір назву.', log: log.join('\\n') }); return; }
+  const res = tests.map(([args, exp]) => { const call = f + '(' + args.map(fmt).join(', ') + ')';
+    try { const got = fn(...args); return { call, got: fmt(got), exp: fmt(exp), ok: Object.is(got, exp) || got === exp }; }
+    catch (err) { return { call, got: 'помилка: ' + err.message, exp: fmt(exp), ok: false }; } });
+  postMessage({ res, log: log.join('\\n') }); };`;
+let WURL = null; try { WURL = URL.createObjectURL(new Blob([WORKER], { type:'text/javascript' })); } catch (e) {}
+function kRun() {
+  const t = KT[K.i], src = $('k-ed').value; K.code[t.f] = src; kSave();
+  if (t.ban && t.ban.test(src)) { K.last[t.f] = { err:'У цій задачі не можна використовувати готову функцію — напиши логіку сам 🙂' }; kRender(); return; }
+  $('k-out').innerHTML = '<div class="hint">Запускаю…</div>';
+  const done = r => { K.last[t.f] = r; if (r.res && r.res.every(x => x.ok)) K.solved[t.f] = 1; kSave(); kRender(); };
+  if (!WURL || typeof Worker === 'undefined') { done({ err:'Браузер не дає запустити код. Спробуй інший браузер.' }); return; }
+  const w = new Worker(WURL); const timer = setTimeout(() => { w.terminate(); done({ err:'Код працює занадто довго — схоже на нескінченний цикл. Перевір умову і зміну лічильника.' }); }, 2000);
+  w.onmessage = e => { clearTimeout(timer); w.terminate(); done(e.data); };
+  w.onerror = e => { clearTimeout(timer); w.terminate(); done({ err:'Помилка: ' + (e.message || 'невідома') }); e.preventDefault(); };
+  w.postMessage({ src, f:t.f, tests:t.tests });
+}
+try { $('k-name').value = localStorage.getItem('nova_name') || ''; } catch (e) {}
+$('k-send').onclick = () => {
+  const name = $('k-name').value.trim(); if (!name) { $('k-sent').textContent = "Впиши ім'я."; return; }
+  try { localStorage.setItem('nova_name', name); } catch (e) {}
+  const n = Object.keys(K.solved).length;
+  const details = KT.map((t, i) => `${K.solved[t.f] ? '✓' : K.code[t.f] ? '…' : '·'} ${i + 1}. ${t.t}${K.code[t.f] ? '\n' + K.code[t.f].slice(0, 600).split('\n').map(l => '     ' + l).join('\n') : ''}`).join('\n');
+  $('k-sent').textContent = 'Надсилаю…';
+  fetch(SHEET_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+    body: JSON.stringify({ name, cls:'фронтенд', topic:'JS: задачі з нуля', score:`${n}/${KT.length}`, mark:Math.max(1, Math.round(n / KT.length * 12)), details }) })
+    .then(() => $('k-sent').textContent = `Надіслано: розв'язано ${n} з ${KT.length}.`).catch(() => $('k-sent').textContent = 'Не вдалося надіслати, спробуй ще раз.');
+};
+
 /* ---------- вкладки ---------- */
-const VIEWS = ['shpora', 'zadachi', 'test'];
+const VIEWS = ['shpora', 'zadachi', 'kod', 'test'];
 function showV(v) { if (!VIEWS.includes(v)) v = 'shpora'; VIEWS.forEach(x => $('v-' + x).hidden = x !== v);
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
-  if (v === 'zadachi' && !P.t) newP(); if (v === 'test' && T.phase === 'start') renderTest(); }
+  if (v === 'zadachi' && !P.t) newP(); if (v === 'kod' && !$('k-ed')) kRender(); if (v === 'test' && T.phase === 'start') renderTest(); }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { showV(b.dataset.v); try { history.replaceState(null, '', '#' + b.dataset.v); } catch (e) {} window.scrollTo({ top:0 }); });
 window.addEventListener('hashchange', () => showV(location.hash.slice(1)));
 showV(location.hash.slice(1));
