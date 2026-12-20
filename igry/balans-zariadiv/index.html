@@ -1,0 +1,227 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style>
+<title>Баланс зарядів</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Manrope:wght@500;700&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+:root{--paper:#f5f8f8;--grid:#e0e8e8;--ink:#13201f;--muted:#576867;--card:#fff;--line:#d1dcdb;--acc:#0b7a74;--acc-bg:#def1ef;--ok:#1d7a3a;--ok-bg:#e1f3e6;--bad:#b3261e;--bad-bg:#fbe4e2;--ox:#b3261e;--red:#1f5fbf}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111716;--grid:#1b2423;--ink:#ecf3f2;--muted:#98a9a7;--card:#182120;--line:#2a3634;--acc:#4fc6bd;--acc-bg:#143331;--ok:#6fd08b;--ok-bg:#16301f;--bad:#ff8a80;--bad-bg:#3a1a18;--ox:#ff8a80;--red:#8ab4ff;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111716;--grid:#1b2423;--ink:#ecf3f2;--muted:#98a9a7;--card:#182120;--line:#2a3634;--acc:#4fc6bd;--acc-bg:#143331;--ok:#6fd08b;--ok-bg:#16301f;--bad:#ff8a80;--bad-bg:#3a1a18;--ox:#ff8a80;--red:#8ab4ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Manrope",system-ui,sans-serif;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+.eyebrow{font:700 12px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 clamp(26px,7vw,40px)/1.1 "Unbounded",system-ui,sans-serif;margin:6px 0 8px}
+p{margin:0;color:var(--muted)}
+a{color:var(--acc)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:18px;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;justify-content:space-between;font:700 13px "JetBrains Mono",monospace;color:var(--muted)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.eq{font:700 clamp(18px,5vw,24px)/1.4 "JetBrains Mono",monospace;text-align:center;padding:14px 6px;border:2px dashed var(--line);border-radius:10px;overflow-wrap:anywhere}
+.q{font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+button{font:700 15px "Manrope",system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer;min-height:44px}
+button:hover:not(:disabled){background:var(--acc-bg)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{cursor:default;opacity:.75}
+button.f{font-family:"JetBrains Mono",monospace}
+button.ok{background:var(--ok-bg);border-color:var(--ok);opacity:1}
+button.bad{background:var(--bad-bg);border-color:var(--bad);opacity:1}
+.btn{background:var(--ink);color:var(--paper)}.btn:hover:not(:disabled){background:var(--acc);color:#fff}
+.fb{border-radius:10px;padding:12px 14px;font-size:15px}
+.fb.ok{background:var(--ok-bg)}.fb.bad{background:var(--bad-bg)}
+.fb b{display:block;margin-bottom:4px}
+.ox{color:var(--ox);font-weight:700}.rd{color:var(--red);font-weight:700}
+.mono{font-family:"JetBrains Mono",monospace}
+.big{font:700 44px "Unbounded",system-ui,sans-serif}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700}
+input{font:500 16px "Manrope",system-ui,sans-serif;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink)}
+ol{margin:0;padding-left:22px;font-size:14.5px}ol li{margin:3px 0}
+.hint{font-size:14px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted)}
+.eq{text-align:left;line-height:2.5;font-size:clamp(17px,4.6vw,22px);padding:12px 14px}
+.eq .tm{white-space:nowrap}
+.eq input{font:700 18px "JetBrains Mono",monospace;width:46px;height:44px;padding:0 4px;text-align:center;border-color:var(--acc);background:var(--acc-bg);margin-right:3px}
+.eq input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.eq input.ok{background:var(--ok-bg);border-color:var(--ok)}.eq input.bad{background:var(--bad-bg);border-color:var(--bad)}
+.eq input:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.eq .ln{display:block}
+table{border-collapse:collapse;margin-top:8px;font-size:14.5px}
+th,td{text-align:left;padding:4px 16px 4px 0;font-variant-numeric:tabular-nums}
+tr.no td{color:var(--bad);font-weight:700}
+sup,sub{line-height:0}
+</style></head><body>
+<div class="wrap">
+  <header><div class="eyebrow">Хімія 8–11 · <a href="../">усі ігри</a></div><h1>⚖️ Баланс зарядів</h1>
+  <p>7 раундів методу напівреакцій: постав пропущені коефіцієнти та електрони так, щоб зійшлися і атоми, і заряд. 3–5 хвилин.</p></header>
+
+  <section class="card" id="start">
+    <p>П'ять раундів — напівреакції (від простої до складної), два останні — множники для електронного балансу.</p>
+    <p>З першої спроби — 2 бали. Якщо помилка, побачиш ваги «ліворуч / праворуч» і матимеш другу спробу на 1 бал.</p>
+    <p class="hint">Порядок: спершу атоми (крім O і H), далі O і H за середовищем, наприкінці — заряд електронами. Окисник <span class="ox">приймає (+ e⁻)</span>, відновник <span class="rd">віддає (− e⁻)</span>. Коефіцієнт 1 теж треба вписати.</p>
+    <div><button class="btn" id="go">Почати</button></div>
+  </section>
+
+  <section class="card" id="game" hidden>
+    <div class="bar"><span id="num"></span><span id="pts"></span></div>
+    <div class="prog"><i id="pr"></i></div>
+    <div class="q" id="q"></div>
+    <div class="eq" id="eq"></div>
+    <div id="fb" aria-live="polite"></div>
+    <div class="opts"><button class="btn" id="check">Перевірити</button><button class="btn" id="next" hidden>Далі →</button></div>
+  </section>
+
+  <section class="card" id="end" hidden>
+    <div class="eyebrow">Результат</div>
+    <div class="big" id="score"></div>
+    <p id="verdict"></p>
+    <ol id="log"></ol>
+    <label class="field">Ім'я та прізвище<input id="name" placeholder="Як тебе звати" autocomplete="name"></label>
+    <div class="opts"><button class="btn" id="send">Надіслати результат вчителю</button><button id="again">Зіграти ще раз</button></div>
+    <div class="hint" id="st" aria-live="polite"></div>
+  </section>
+  <footer>Хімія з Артуром Валентиновичем · NovaШкола</footer>
+</div>
+<script>
+const SHEET_URL='https://script.google.com/macros/s/AKfycbwJt0FC8AbiZQi9ZByBeCdRuD8BOnVZMpK2fuoZ2KJNqt8k7bayhczqiv_50-ftWhumeA/exec';
+const GAME='Баланс зарядів';
+/* частинки: атоми і заряд */
+const SP={'MnO₄⁻':[{Mn:1,O:4},-1],'Mn²⁺':[{Mn:1},2],'MnO₂':[{Mn:1,O:2},0],'Cr₂O₇²⁻':[{Cr:2,O:7},-2],'Cr³⁺':[{Cr:1},3],'CrO₄²⁻':[{Cr:1,O:4},-2],
+ 'NO₃⁻':[{N:1,O:3},-1],'NO₂⁻':[{N:1,O:2},-1],'NO':[{N:1,O:1},0],'NO₂':[{N:1,O:2},0],'NH₄⁺':[{N:1,H:4},1],'SO₃²⁻':[{S:1,O:3},-2],'SO₄²⁻':[{S:1,O:4},-2],
+ 'H₂S':[{H:2,S:1},0],'S':[{S:1},0],'H₂O₂':[{H:2,O:2},0],'O₂':[{O:2},0],'Cl⁻':[{Cl:1},-1],'Cl₂':[{Cl:2},0],'I⁻':[{I:1},-1],'I₂':[{I:2},0],
+ 'Al':[{Al:1},0],'Al³⁺':[{Al:1},3],'Br₂':[{Br:2},0],'Br⁻':[{Br:1},-1],'H⁺':[{H:1},1],'OH⁻':[{O:1,H:1},-1],'H₂O':[{H:2,O:1},0]};
+/* l, r: [частинка, коефіцієнт, 1 = пропуск]; e: електрони (+ приймає, − віддає); lv: рівень */
+const HALF=[
+ {lv:1,med:'',l:[['Cl⁻',2,1]],r:[['Cl₂',1]],e:-2},
+ {lv:1,med:'',l:[['I⁻',2,1]],r:[['I₂',1]],e:-2},
+ {lv:1,med:'',l:[['Br₂',1]],r:[['Br⁻',2,1]],e:2},
+ {lv:1,med:'',l:[['Al',1]],r:[['Al³⁺',1]],e:-3},
+ {lv:2,med:'кисле',l:[['H₂S',1]],r:[['S',1],['H⁺',2,1]],e:-2},
+ {lv:2,med:'кисле',l:[['H₂O₂',1]],r:[['O₂',1],['H⁺',2,1]],e:-2},
+ {lv:2,med:'кисле',l:[['H₂O₂',1],['H⁺',2,1]],r:[['H₂O',2,1]],e:2},
+ {lv:2,med:'кисле',l:[['NO₃⁻',1],['H⁺',2,1]],r:[['NO₂',1],['H₂O',1,1]],e:1},
+ {lv:3,med:'кисле',l:[['SO₃²⁻',1],['H₂O',1,1]],r:[['SO₄²⁻',1],['H⁺',2,1]],e:-2},
+ {lv:3,med:'кисле',l:[['NO₂⁻',1],['H₂O',1,1]],r:[['NO₃⁻',1],['H⁺',2,1]],e:-2},
+ {lv:3,med:'кисле',l:[['NO₃⁻',1],['H⁺',4,1]],r:[['NO',1],['H₂O',2,1]],e:3},
+ {lv:4,med:'лужне',l:[['SO₃²⁻',1],['OH⁻',2,1]],r:[['SO₄²⁻',1],['H₂O',1,1]],e:-2},
+ {lv:4,med:'лужне',l:[['Cr³⁺',1],['OH⁻',8,1]],r:[['CrO₄²⁻',1],['H₂O',4,1]],e:-3},
+ {lv:4,med:'нейтральне',l:[['MnO₄⁻',1],['H₂O',2,1]],r:[['MnO₂',1],['OH⁻',4,1]],e:3},
+ {lv:5,med:'кисле',l:[['MnO₄⁻',1],['H⁺',8,1]],r:[['Mn²⁺',1],['H₂O',4,1]],e:5},
+ {lv:5,med:'кисле',l:[['Cr₂O₇²⁻',1],['H⁺',14,1]],r:[['Cr³⁺',2,1],['H₂O',7,1]],e:6},
+ {lv:5,med:'кисле',l:[['NO₃⁻',1],['H⁺',10,1]],r:[['NH₄⁺',1],['H₂O',3,1]],e:8}
+];
+/* множники: [окисник, +e, відновник, −e] */
+const MULT=[
+ ['MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O',5,'SO₃²⁻ + H₂O − 2e⁻ → SO₄²⁻ + 2H⁺',2],
+ ['MnO₄⁻ + 2H₂O + 3e⁻ → MnO₂ + 4OH⁻',3,'SO₃²⁻ + 2OH⁻ − 2e⁻ → SO₄²⁻ + H₂O',2],
+ ['MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O',5,'Fe²⁺ − 1e⁻ → Fe³⁺',1],
+ ['Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O',6,'2I⁻ − 2e⁻ → I₂',2],
+ ['NO₃⁻ + 4H⁺ + 3e⁻ → NO + 2H₂O',3,'Cu − 2e⁻ → Cu²⁺',2],
+ ['NO₃⁻ + 10H⁺ + 8e⁻ → NH₄⁺ + 3H₂O',8,'Zn − 2e⁻ → Zn²⁺',2],
+ ['H₂O₂ + 2e⁻ → 2OH⁻',2,'Cr³⁺ + 8OH⁻ − 3e⁻ → CrO₄²⁻ + 4H₂O',3]
+];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const ch=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
+const c1=n=>n===1?'':n;
+let S;
+/* рівняння напівреакції текстом; vals — підставити відповіді учня */
+function txt(t,vals){
+  let k=0;const g=n=>vals?vals[k++]:n;
+  const side=a=>a.map(([f,n,b])=>(b?c1(g(n)):c1(n))+f);
+  const L=side(t.l).join(' + '), e=` ${t.e>0?'+':'−'} ${g(Math.abs(t.e))}e⁻`, R=side(t.r).join(' + ');
+  return L+e+' → '+R;
+}
+function blanks(t){return t.k?t.k:[...t.l.filter(x=>x[2]).map(x=>x[1]),Math.abs(t.e),...t.r.filter(x=>x[2]).map(x=>x[1])]}
+function tally(t,v){
+  let k=0;const cnt={},q=[0,0];
+  const add=(a,s)=>a.forEach(([f,n,b])=>{const m=b?v[k++]:n,[at,z]=SP[f];for(const el in at){(cnt[el]=cnt[el]||[0,0])[s]+=at[el]*m}q[s]+=z*m});
+  add(t.l,0);const e=v[k++];q[0]-=Math.sign(t.e)*e;add(t.r,1);
+  return {cnt,q};
+}
+function start(){
+  const tasks=[1,2,3,4,5].map(l=>shuffle(HALF.filter(h=>h.lv===l))[0]);
+  shuffle(MULT).slice(0,2).forEach(m=>{const g=gcd(m[1],m[3]);tasks.push({mult:m,k:[m[3]/g,m[1]/g]})});
+  S={tasks,i:0,got:0,log:[],tr:0};
+  $('start').hidden=true;$('end').hidden=true;$('game').hidden=false;show();
+}
+function show(){
+  const t=S.tasks[S.i];S.tr=0;S.first=null;
+  $('num').textContent=`Раунд ${S.i+1} / ${S.tasks.length}`;$('pts').textContent=`Бали: ${S.got}`;
+  $('pr').style.width=(S.i/S.tasks.length*100)+'%';$('fb').innerHTML='';
+  const inp=lab=>`<input inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${lab}">`;
+  if(t.mult){
+    $('q').textContent='Добери найменші множники, щоб кількість відданих і прийнятих електронів збіглася.';
+    $('eq').innerHTML=`<span class="ln">${inp('множник окисника')}× ( ${t.mult[0]} )</span><span class="ln">${inp('множник відновника')}× ( ${t.mult[2]} )</span>`;
+  }else{
+    $('q').innerHTML=`Зрівняй напівреакцію ${t.e>0?'<span class="ox">окисника</span>':'<span class="rd">відновника</span>'}${t.med?` (${t.med} середовище)`:''}`;
+    const side=a=>a.map(([f,n,b])=>`<span class="tm">${b?inp('коефіцієнт перед '+f):c1(n)}${f}</span>`).join(' + ');
+    $('eq').innerHTML=side(t.l)+` <span class="tm">${t.e>0?'+':'−'} ${inp('кількість електронів')}e⁻</span> → `+side(t.r);
+  }
+  const I=inputs();
+  I.forEach((x,i)=>{x.oninput=()=>{x.value=x.value.replace(/\D/g,'');x.classList.remove('bad')};
+    x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(I[i+1]&&!I[i+1].value)I[i+1].focus();else check()}}});
+  $('check').hidden=false;$('next').hidden=true;I[0].focus();
+}
+const inputs=()=>[...$('eq').querySelectorAll('input')];
+function scale(t,v){
+  if(t.mult)return `<table><tr><th></th><th>Електрони</th></tr><tr><td>Прийнято</td><td>${v[0]} × ${t.mult[1]} = ${v[0]*t.mult[1]}</td></tr><tr><td>Віддано</td><td>${v[1]} × ${t.mult[3]} = ${v[1]*t.mult[3]}</td></tr></table>`;
+  const {cnt,q}=tally(t,v);
+  const row=(n,a,b,f)=>`<tr class="${a===b?'':'no'}"><td>${n}</td><td>${f(a)}</td><td>${f(b)}</td><td>${a===b?'✓':'✗'}</td></tr>`;
+  return `<table><tr><th></th><th>Ліворуч</th><th>Праворуч</th><th></th></tr>${Object.keys(cnt).map(e=>row('Атоми '+e,cnt[e][0],cnt[e][1],String)).join('')}${row('Заряд',q[0],q[1],ch)}</table>`;
+}
+function explain(t){
+  if(t.mult){const l=t.k[0]*t.mult[1];return `НСК(${t.mult[1]}, ${t.mult[3]}) = ${l}: окисник × ${t.k[0]}, відновник × ${t.k[1]}. Прийнято ${l}e⁻ і віддано ${l}e⁻.`}
+  const v=blanks(t),{q}=tally(t,v);
+  return `<span class="mono">${txt(t)}</span><br>Сумарний заряд ліворуч і праворуч: ${ch(q[1])}.`;
+}
+function check(){
+  if($('check').hidden)return;
+  const t=S.tasks[S.i],I=inputs(),need=blanks(t);
+  const empty=I.find(x=>!(+x.value>0));
+  if(empty){$('fb').innerHTML='<div class="hint">Заповни всі клітинки числами від 1.</div>';empty.focus();return}
+  const v=I.map(x=>+x.value),ok=v.every((x,i)=>x===need[i]);S.tr++;
+  if(!ok&&S.tr===1){
+    S.first=v;
+    const prop=t.mult&&v[0]*t.mult[1]===v[1]*t.mult[3];
+    $('fb').innerHTML=`<div class="fb bad"><b>Поки не зійшлося — є друга спроба</b>${prop?'Електрони зрівняні, але множники можна скоротити.':'Ось що виходить із твоїми числами:'}${scale(t,v)}</div>`;
+    I[0].focus();return;
+  }
+  const pts=ok?(S.tr===1?2:1):0;S.got+=pts;
+  I.forEach((x,i)=>{x.disabled=true;x.classList.add(v[i]===need[i]?'ok':'bad')});
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'✓ Баланс є':'✗ Правильно так'}</b>${explain(t)}</div>`;
+  const name=t.mult?`${t.mult[0]}; ${t.mult[2]}`:txt(t);
+  const fmt=a=>t.mult?`× ${a[0]} і × ${a[1]}`:txt(t,a);
+  S.log.push({name,pts,first:S.first?fmt(S.first):'',last:ok?'':fmt(v),right:t.mult?fmt(need):txt(t)});
+  $('pts').textContent=`Бали: ${S.got}`;$('check').hidden=true;
+  $('next').hidden=false;$('next').textContent=S.i===S.tasks.length-1?'Результат →':'Далі →';$('next').focus();
+}
+function next(){S.i++;if(S.i<S.tasks.length)show();else end()}
+const maxP=()=>S.tasks.length*2;
+const mark=()=>Math.max(1,Math.round(S.got/maxP()*12));
+function end(){
+  $('game').hidden=true;$('end').hidden=false;
+  $('score').textContent=`${S.got} / ${maxP()}`;
+  const m=mark();
+  $('verdict').textContent=`Оцінка ${m}/12. `+(m>=10?'Атоми й заряди під повним контролем.':m>=7?'Основа є. Переглянь раунди, де знадобилася друга спроба.':'Зрівнюй по черзі: атоми, потім O і H, і лише наприкінці заряд. Спробуй ще раз.');
+  $('log').innerHTML=S.log.map(l=>`<li><span class="mono">${l.name}</span> — ${l.pts}/2</li>`).join('');
+  $('st').textContent='';$('send').disabled=false;
+}
+let NAME='';try{NAME=localStorage.getItem('nova_name')||''}catch(e){}
+$('name').value=NAME;
+$('name').oninput=()=>{try{localStorage.setItem('nova_name',$('name').value)}catch(e){}};
+$('send').onclick=()=>{
+  const n=$('name').value.trim();
+  if(!n){$('st').textContent="Спершу впиши ім'я.";$('name').focus();return}
+  try{localStorage.setItem('nova_name',n)}catch(e){}
+  const details=`Гра: ${GAME}\n`+S.log.map((l,i)=>`${i+1}. ${l.name}: ${l.pts}/2`+(l.first?` | 1-ша спроба: ${l.first}`:' ✓')+(l.last?` | 2-га: ${l.last} | правильно: ${l.right}`:'')).join('\n');
+  $('send').disabled=true;$('st').textContent='Надсилаю…';
+  fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({name:n,cls:'гра',topic:'Гра: '+GAME,score:`${S.got}/${maxP()}`,mark:mark(),details})})
+   .then(()=>{$('st').textContent='Надіслано вчителю ✓'})
+   .catch(()=>{$('st').textContent='Не вдалося надіслати. Спробуй ще раз.';$('send').disabled=false});
+};
+$('go').onclick=start;$('again').onclick=start;$('next').onclick=next;$('check').onclick=check;
+</script>
+</body></html>
