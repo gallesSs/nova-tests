@@ -1,0 +1,1117 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}</style>
+<title>СР: атом, електронні конфігурації, ОВР</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one column on graph paper; three tabs (theory, problems, test); hydroxyl teal as the single accent */
+:root{
+  --paper:#f5f8f8; --grid:#e0e8e8; --ink:#13201f; --muted:#576867; --card:#ffffff; --line:#d1dcdb;
+  --oh:#0b7a74; --oh-bg:#def1ef;
+  --ok:#1f8f55; --ok-bg:#e3f5eb; --bad:#c9373a; --bad-bg:#fbe7e7; --warn-bg:#fff4dc; --warn:#9a6200;
+  --c-stru:#2f6fd6; --c-nom:#8a4fd8; --c-prop:#2f8f5b; --c-react:#d47a1f; --c-prod:#9a6329; --c-calc:#0b7a74;
+  --display:"Unbounded","Segoe UI",system-ui,sans-serif;
+  --body:"Manrope","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111716; --grid:#1b2423; --ink:#ecf3f2; --muted:#98a9a7; --card:#182120; --line:#2a3634;
+  --oh:#4fc6bd; --oh-bg:#143331;
+  --ok:#4fcf8a; --ok-bg:#15342a; --bad:#f07477; --bad-bg:#3a1c1f; --warn-bg:#3a2d12; --warn:#f2c46b;
+  --c-stru:#6aa0f5; --c-nom:#b48af2; --c-prop:#5fc28c; --c-react:#f0a35a; --c-prod:#d9a066; --c-calc:#4fc6bd; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111716; --grid:#1b2423; --ink:#ecf3f2; --muted:#98a9a7; --card:#182120; --line:#2a3634;
+  --oh:#4fc6bd; --oh-bg:#143331;
+  --ok:#4fcf8a; --ok-bg:#15342a; --bad:#f07477; --bad-bg:#3a1c1f; --warn-bg:#3a2d12; --warn:#f2c46b;
+  --c-stru:#6aa0f5; --c-nom:#b48af2; --c-prop:#5fc28c; --c-react:#f0a35a; --c-prod:#d9a066; --c-calc:#4fc6bd; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;min-height:100vh}
+.wrap{max-width:780px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,8vw,52px);line-height:1}
+h2{font-size:21px;line-height:1.25}
+h3{font-size:15px;margin-top:6px}
+p{margin:0;max-width:66ch}
+.eyebrow{font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:22px;box-shadow:5px 5px 0 var(--ink);min-width:0}
+.hint{font-size:13.5px;color:var(--muted)}
+.f{font-family:var(--mono);font-weight:500;font-size:.94em}
+sub,sup{font-size:.7em;line-height:0}
+.hl{color:var(--oh);font-weight:700}
+
+/* header + tabs */
+.head{display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.ohbadge{font:700 clamp(18px,4.4vw,24px)/1 var(--mono);color:var(--oh);border:2px solid var(--oh);border-radius:10px;padding:6px 10px;background:var(--oh-bg)}
+.tabs{display:flex;gap:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card);align-self:flex-start;max-width:100%}
+.tab{font:700 15px var(--body);color:var(--ink);background:transparent;border:0;border-right:2px solid var(--ink);padding:10px 20px;cursor:pointer}
+.tab:last-child{border-right:0}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--card)}
+.tab:focus-visible,.btn:focus-visible,.opt:focus-visible,.segb:focus-visible,.dot:focus-visible,.toc button:focus-visible{outline:3px solid var(--oh);outline-offset:2px}
+
+/* theory */
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc button,.segb{font:700 13.5px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.toc button:hover,.segb:hover{border-color:var(--ink)}
+.segb[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sec{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+.sec ul,.sec ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:66ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+.def{border:2px solid var(--oh);background:var(--oh-bg);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.def .big{font:700 clamp(24px,6vw,30px)/1.2 var(--mono);color:var(--ink)}
+.lbl{font:700 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sf{margin:0;border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.sf pre{margin:0;font:500 15px/1.25 var(--mono);overflow-x:auto}
+.sf figcaption{font-size:13px;color:var(--muted)}
+.tblw{overflow-x:auto;border:2px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper)}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+.example{border-left:4px solid var(--oh);padding:6px 0 6px 14px}
+.note{border:2px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.warn{background:var(--warn-bg);color:var(--ink);border:2px solid var(--warn);border-radius:12px;padding:12px 16px;font-size:15px}
+.warn b{color:var(--warn)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(92px,150px) 1fr;gap:10px;align-items:center;font-size:14px}
+.bar .tr{position:relative;height:22px;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar .tr i{position:absolute;inset:0 auto 0 0;background:var(--muted);border-radius:5px 0 0 5px}
+.bar.hot .tr i{background:var(--oh)}
+.bar .tr span{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:700 12.5px var(--mono);font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:minmax(92px,150px) 1fr;gap:10px;font:500 11.5px var(--mono);color:var(--muted)}
+.axis div{display:flex;justify-content:space-between}
+.rx{display:grid;grid-template-columns:1fr;gap:10px}
+.rxi{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.rxn{font-weight:700;font-size:14.5px}
+.eq{font-family:var(--mono);font-weight:500;font-size:15px;line-height:1.9;overflow-wrap:anywhere}
+.arr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:-2px;margin:0 3px}
+.arr small{font:500 10.5px var(--mono);color:var(--muted);white-space:nowrap}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.use{border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.use b{display:block;margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 14px var(--mono);border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}
+
+/* tasks */
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.task{display:flex;flex-direction:column;gap:14px}
+.tline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:7px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.tag::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.count{font:700 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.q{font-size:18px;font-weight:700;line-height:1.5}
+.q .f{font-size:.95em}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;font:500 16px/1.45 var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;width:100%}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .k{font:700 13px var(--mono);border:2px solid currentColor;border-radius:6px;min-width:26px;height:26px;display:grid;place-items:center;color:var(--muted);flex-shrink:0}
+.opt:disabled{cursor:default}
+.opt.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)} .opt.sel .k{color:var(--card);background:var(--ink);border-color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)} .opt.ok .k{color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)} .opt.bad .k{color:var(--bad)}
+.inrow{display:flex;align-items:stretch;max-width:360px;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.inrow:focus-within{border-color:var(--ink)}
+.inrow input{flex:1;min-width:0;font:500 17px var(--mono);color:var(--ink);background:transparent;border:0;padding:11px 14px;outline:none}
+.unit{display:grid;place-items:center;padding:0 14px;font:700 14px var(--mono);color:var(--muted);border-left:2px solid var(--line)}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.field input{font:500 16px var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:11px 14px;width:100%}
+.field input:focus{outline:none;border-color:var(--ink)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+.rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:15px;color:var(--muted)}
+.fb{border-left:4px solid var(--ink);padding:4px 0 4px 14px;font-size:15.5px}
+.fb.ok{border-color:var(--ok)} .fb.ok b{color:var(--ok)}
+.fb.bad{border-color:var(--bad)} .fb.bad b{color:var(--bad)}
+.solbox{border:2px dashed var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15.5px}
+.steps li::marker{font:700 13px var(--mono);color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:700 15.5px var(--body);border:2px solid var(--ink);background:var(--ink);color:var(--card);border-radius:10px;padding:10px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--muted);transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--muted)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--muted)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.err{color:var(--bad);font-weight:700;font-size:14.5px}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);background:var(--card);font:700 13px var(--mono);color:var(--muted);cursor:pointer;font-variant-numeric:tabular-nums}
+.dot.done{background:var(--oh-bg);border-color:var(--oh);color:var(--ink)}
+.dot.cur{border-color:var(--ink);color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.score{display:flex;align-items:baseline;gap:12px}
+.score .big{font:700 clamp(58px,15vw,84px)/1 var(--display)}
+.score .of{font:700 20px var(--mono);color:var(--muted)}
+.send{font-weight:700;font-size:14.5px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.send.ok{color:var(--ok)} .send.fail{color:var(--bad)} .send.wait{color:var(--muted)}
+.review{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.review li{display:grid;grid-template-columns:26px 1fr;gap:10px;border:2px solid var(--line);border-radius:10px;padding:10px 14px}
+.review li.bad{border-color:var(--bad)}
+.review .m{font:700 16px var(--mono)}
+.review li.ok .m{color:var(--ok)} .review li.bad .m{color:var(--bad)}
+.review .rb{display:flex;flex-direction:column;gap:3px;font-size:15px;min-width:0}
+.review .yours{color:var(--bad)} .review .right{color:var(--ok)}
+.review .why{margin-top:4px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:2px}
+footer{font-size:13px;color:var(--muted);text-align:center}
+
+/* чернетка (signature_pad) */
+.draft-fab{position:fixed;z-index:40;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  font:700 15px var(--body);display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--oh);color:#fff;border-radius:999px;padding:11px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.draft-fab svg{width:18px;height:18px}
+.draft-fab:focus-visible,.dt:focus-visible{outline:3px solid var(--oh);outline-offset:2px}
+.draft{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--card);border-left:2px solid var(--ink);box-shadow:-6px 0 0 rgba(0,0,0,.08);
+  display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.draft-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid var(--line)}
+.draft-bar .ttl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.draft-bar .sp{flex:1}
+.dt svg{width:17px;height:17px}
+.draft-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dt{font:700 13.5px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:9px;min-width:36px;height:36px;padding:0 10px;cursor:pointer;display:inline-grid;place-items:center}
+.dt[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dt i{display:block;width:16px;height:16px;border-radius:50%}
+.dt.warn{border-color:var(--bad);color:var(--bad)}
+.draft-area{position:relative;flex:1;min-height:0;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.draft-area canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.draft-msg{position:absolute;inset:auto 16px 16px 16px;background:var(--card);border:2px solid var(--bad);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.draft-hint{position:absolute;left:12px;bottom:14px;font-size:12.5px;color:var(--muted);pointer-events:none}
+
+.zoombar{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:3px;z-index:2}
+.zoombar .dt{min-width:32px;height:32px;border:0}
+.zoombar .zl{font:700 12.5px var(--mono);font-variant-numeric:tabular-nums;min-width:52px}
+.draft-area.hand canvas{cursor:grab}
+.draft-area.panning canvas{cursor:grabbing}
+@media (max-width:700px){
+  .draft{top:auto;left:0;width:auto;height:60vh;border-left:0;border-top:2px solid var(--ink);border-radius:16px 16px 0 0;box-shadow:0 -6px 0 rgba(0,0,0,.08);padding-left:env(safe-area-inset-left,0px)}
+  body.draft-on .wrap{padding-bottom:62vh}
+}
+@media (min-width:701px){ body.draft-on{padding-right:460px} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+.sog{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:520px}
+.sog .opt{justify-content:center;font:700 17px var(--mono);padding:10px 4px}
+.eqb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;font:700 19px var(--mono)}
+.eqb .sp{display:inline-flex;align-items:center;gap:4px}
+.eqb .op{color:var(--muted);padding:0 2px}
+.stepper{display:inline-flex;flex-direction:column;align-items:center;border:2px solid var(--ink);border-radius:10px;overflow:hidden;line-height:1}
+.stepper button{font:700 14px var(--mono);width:34px;height:22px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.stepper button:disabled{opacity:.3;cursor:default}
+.stepper span{font:700 18px var(--mono);padding:2px 0;min-width:34px;text-align:center;background:var(--oh-bg);color:var(--oh)}
+.stepper span.one{color:var(--muted);background:transparent}
+.cnt{border-collapse:collapse;font:600 15px var(--mono)}
+.cnt th,.cnt td{padding:5px 12px;border-bottom:1px solid var(--line);text-align:center}
+.cnt th{font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cnt td.okc{color:var(--ok)}
+.cnt td.badc{color:var(--bad)}
+.soform{font:700 clamp(24px,6vw,32px)/1.6 var(--mono);display:flex;flex-wrap:wrap;gap:2px;align-items:flex-end}
+.soform .at{display:inline-flex;flex-direction:column;align-items:center}
+.soform .at small{font:700 14px var(--mono);color:var(--oh);min-height:18px}
+.ctrl select{font:600 15px var(--body);padding:9px 10px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+.bal{font:600 15px/1.7 var(--mono);background:var(--paper);border-radius:10px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+.mn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mn>div{border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.mn b{display:block;font-family:var(--display,inherit)}
+@media (max-width:560px){.sog{grid-template-columns:repeat(4,minmax(0,1fr))}.mn{grid-template-columns:minmax(0,1fr)}}
+
+.hr{font:600 clamp(14px,3.6vw,17px)/1.8 var(--mono);background:var(--paper);border-radius:10px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+.hr b{color:var(--oh)}
+.stp{display:flex;flex-direction:column;gap:10px}
+.stp .s{border-left:3px solid var(--oh);padding:4px 0 4px 12px}
+.stp .s[hidden]{display:none}
+.stp .s small{display:block;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ctrl2 select{font:600 15px var(--body);padding:9px 10px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);max-width:100%}
+.med{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.med>div{border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.med b{display:block;margin-bottom:4px}
+@media (max-width:620px){.med{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+/* Layout: one column on graph paper; three tabs (theory, problems, test); hydroxyl teal as the single accent */
+:root{
+  --paper:#f5f8f8; --grid:#e0e8e8; --ink:#13201f; --muted:#576867; --card:#ffffff; --line:#d1dcdb;
+  --oh:#0b7a74; --oh-bg:#def1ef;
+  --ok:#1f8f55; --ok-bg:#e3f5eb; --bad:#c9373a; --bad-bg:#fbe7e7; --warn-bg:#fff4dc; --warn:#9a6200;
+  --c-stru:#2f6fd6; --c-nom:#8a4fd8; --c-prop:#2f8f5b; --c-react:#d47a1f; --c-prod:#9a6329; --c-calc:#0b7a74;
+  --display:"Unbounded","Segoe UI",system-ui,sans-serif;
+  --body:"Manrope","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111716; --grid:#1b2423; --ink:#ecf3f2; --muted:#98a9a7; --card:#182120; --line:#2a3634;
+  --oh:#4fc6bd; --oh-bg:#143331;
+  --ok:#4fcf8a; --ok-bg:#15342a; --bad:#f07477; --bad-bg:#3a1c1f; --warn-bg:#3a2d12; --warn:#f2c46b;
+  --c-stru:#6aa0f5; --c-nom:#b48af2; --c-prop:#5fc28c; --c-react:#f0a35a; --c-prod:#d9a066; --c-calc:#4fc6bd; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111716; --grid:#1b2423; --ink:#ecf3f2; --muted:#98a9a7; --card:#182120; --line:#2a3634;
+  --oh:#4fc6bd; --oh-bg:#143331;
+  --ok:#4fcf8a; --ok-bg:#15342a; --bad:#f07477; --bad-bg:#3a1c1f; --warn-bg:#3a2d12; --warn:#f2c46b;
+  --c-stru:#6aa0f5; --c-nom:#b48af2; --c-prop:#5fc28c; --c-react:#f0a35a; --c-prod:#d9a066; --c-calc:#4fc6bd; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;min-height:100vh}
+.wrap{max-width:780px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,8vw,52px);line-height:1}
+h2{font-size:21px;line-height:1.25}
+h3{font-size:15px;margin-top:6px}
+p{margin:0;max-width:66ch}
+.eyebrow{font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:22px;box-shadow:5px 5px 0 var(--ink);min-width:0}
+.hint{font-size:13.5px;color:var(--muted)}
+.f{font-family:var(--mono);font-weight:500;font-size:.94em}
+sub,sup{font-size:.7em;line-height:0}
+.hl{color:var(--oh);font-weight:700}
+
+/* header + tabs */
+.head{display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.ohbadge{font:700 clamp(18px,4.4vw,24px)/1 var(--mono);color:var(--oh);border:2px solid var(--oh);border-radius:10px;padding:6px 10px;background:var(--oh-bg)}
+.tabs{display:flex;gap:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card);align-self:flex-start;max-width:100%}
+.tab{font:700 15px var(--body);color:var(--ink);background:transparent;border:0;border-right:2px solid var(--ink);padding:10px 20px;cursor:pointer}
+.tab:last-child{border-right:0}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--card)}
+.tab:focus-visible,.btn:focus-visible,.opt:focus-visible,.segb:focus-visible,.dot:focus-visible,.toc button:focus-visible{outline:3px solid var(--oh);outline-offset:2px}
+
+/* theory */
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc button,.segb{font:700 13.5px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.toc button:hover,.segb:hover{border-color:var(--ink)}
+.segb[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sec{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+.sec ul,.sec ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:66ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+.def{border:2px solid var(--oh);background:var(--oh-bg);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.def .big{font:700 clamp(24px,6vw,30px)/1.2 var(--mono);color:var(--ink)}
+.lbl{font:700 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sf{margin:0;border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.sf pre{margin:0;font:500 15px/1.25 var(--mono);overflow-x:auto}
+.sf figcaption{font-size:13px;color:var(--muted)}
+.tblw{overflow-x:auto;border:2px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper)}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+.example{border-left:4px solid var(--oh);padding:6px 0 6px 14px}
+.note{border:2px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.warn{background:var(--warn-bg);color:var(--ink);border:2px solid var(--warn);border-radius:12px;padding:12px 16px;font-size:15px}
+.warn b{color:var(--warn)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(92px,150px) 1fr;gap:10px;align-items:center;font-size:14px}
+.bar .tr{position:relative;height:22px;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar .tr i{position:absolute;inset:0 auto 0 0;background:var(--muted);border-radius:5px 0 0 5px}
+.bar.hot .tr i{background:var(--oh)}
+.bar .tr span{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:700 12.5px var(--mono);font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:minmax(92px,150px) 1fr;gap:10px;font:500 11.5px var(--mono);color:var(--muted)}
+.axis div{display:flex;justify-content:space-between}
+.rx{display:grid;grid-template-columns:1fr;gap:10px}
+.rxi{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.rxn{font-weight:700;font-size:14.5px}
+.eq{font-family:var(--mono);font-weight:500;font-size:15px;line-height:1.9;overflow-wrap:anywhere}
+.arr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:-2px;margin:0 3px}
+.arr small{font:500 10.5px var(--mono);color:var(--muted);white-space:nowrap}
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.use{border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.use b{display:block;margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 14px var(--mono);border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}
+
+/* tasks */
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.task{display:flex;flex-direction:column;gap:14px}
+.tline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:7px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.tag::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.count{font:700 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.q{font-size:18px;font-weight:700;line-height:1.5}
+.q .f{font-size:.95em}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;font:500 16px/1.45 var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;width:100%}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .k{font:700 13px var(--mono);border:2px solid currentColor;border-radius:6px;min-width:26px;height:26px;display:grid;place-items:center;color:var(--muted);flex-shrink:0}
+.opt:disabled{cursor:default}
+.opt.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)} .opt.sel .k{color:var(--card);background:var(--ink);border-color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)} .opt.ok .k{color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)} .opt.bad .k{color:var(--bad)}
+.inrow{display:flex;align-items:stretch;max-width:360px;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.inrow:focus-within{border-color:var(--ink)}
+.inrow input{flex:1;min-width:0;font:500 17px var(--mono);color:var(--ink);background:transparent;border:0;padding:11px 14px;outline:none}
+.unit{display:grid;place-items:center;padding:0 14px;font:700 14px var(--mono);color:var(--muted);border-left:2px solid var(--line)}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.field input{font:500 16px var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:11px 14px;width:100%}
+.field input:focus{outline:none;border-color:var(--ink)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+.rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:15px;color:var(--muted)}
+.fb{border-left:4px solid var(--ink);padding:4px 0 4px 14px;font-size:15.5px}
+.fb.ok{border-color:var(--ok)} .fb.ok b{color:var(--ok)}
+.fb.bad{border-color:var(--bad)} .fb.bad b{color:var(--bad)}
+.solbox{border:2px dashed var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15.5px}
+.steps li::marker{font:700 13px var(--mono);color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:700 15.5px var(--body);border:2px solid var(--ink);background:var(--ink);color:var(--card);border-radius:10px;padding:10px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--muted);transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--muted)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--muted)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.err{color:var(--bad);font-weight:700;font-size:14.5px}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);background:var(--card);font:700 13px var(--mono);color:var(--muted);cursor:pointer;font-variant-numeric:tabular-nums}
+.dot.done{background:var(--oh-bg);border-color:var(--oh);color:var(--ink)}
+.dot.cur{border-color:var(--ink);color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.score{display:flex;align-items:baseline;gap:12px}
+.score .big{font:700 clamp(58px,15vw,84px)/1 var(--display)}
+.score .of{font:700 20px var(--mono);color:var(--muted)}
+.send{font-weight:700;font-size:14.5px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.send.ok{color:var(--ok)} .send.fail{color:var(--bad)} .send.wait{color:var(--muted)}
+.review{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.review li{display:grid;grid-template-columns:26px 1fr;gap:10px;border:2px solid var(--line);border-radius:10px;padding:10px 14px}
+.review li.bad{border-color:var(--bad)}
+.review .m{font:700 16px var(--mono)}
+.review li.ok .m{color:var(--ok)} .review li.bad .m{color:var(--bad)}
+.review .rb{display:flex;flex-direction:column;gap:3px;font-size:15px;min-width:0}
+.review .yours{color:var(--bad)} .review .right{color:var(--ok)}
+.review .why{margin-top:4px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:2px}
+footer{font-size:13px;color:var(--muted);text-align:center}
+
+/* чернетка (signature_pad) */
+.draft-fab{position:fixed;z-index:40;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  font:700 15px var(--body);display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--oh);color:#fff;border-radius:999px;padding:11px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.draft-fab svg{width:18px;height:18px}
+.draft-fab:focus-visible,.dt:focus-visible{outline:3px solid var(--oh);outline-offset:2px}
+.draft{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--card);border-left:2px solid var(--ink);box-shadow:-6px 0 0 rgba(0,0,0,.08);
+  display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.draft-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:2px solid var(--line)}
+.draft-bar .ttl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.draft-bar .sp{flex:1}
+.dt svg{width:17px;height:17px}
+.draft-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dt{font:700 13.5px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:9px;min-width:36px;height:36px;padding:0 10px;cursor:pointer;display:inline-grid;place-items:center}
+.dt[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dt i{display:block;width:16px;height:16px;border-radius:50%}
+.dt.warn{border-color:var(--bad);color:var(--bad)}
+.draft-area{position:relative;flex:1;min-height:0;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.draft-area canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.draft-msg{position:absolute;inset:auto 16px 16px 16px;background:var(--card);border:2px solid var(--bad);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.draft-hint{position:absolute;left:12px;bottom:14px;font-size:12.5px;color:var(--muted);pointer-events:none}
+
+.zoombar{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:3px;z-index:2}
+.zoombar .dt{min-width:32px;height:32px;border:0}
+.zoombar .zl{font:700 12.5px var(--mono);font-variant-numeric:tabular-nums;min-width:52px}
+.draft-area.hand canvas{cursor:grab}
+.draft-area.panning canvas{cursor:grabbing}
+@media (max-width:700px){
+  .draft{top:auto;left:0;width:auto;height:60vh;border-left:0;border-top:2px solid var(--ink);border-radius:16px 16px 0 0;box-shadow:0 -6px 0 rgba(0,0,0,.08);padding-left:env(safe-area-inset-left,0px)}
+  body.draft-on .wrap{padding-bottom:62vh}
+}
+@media (min-width:701px){ body.draft-on{padding-right:460px} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style><style>
+.orbs{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-end}
+.sub{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sub .bx{display:flex}
+.sub .bx span{width:30px;height:34px;border:2px solid var(--ink);margin-left:-2px;display:grid;place-items:center;font:700 17px/1 var(--mono);background:var(--card);letter-spacing:-2px}
+.sub .bx span:first-child{margin-left:0}
+.sub small{font:700 13px var(--mono);color:var(--muted)}
+.sub.s .bx span{background:color-mix(in srgb,var(--c-stru) 14%,var(--card))}
+.sub.p .bx span{background:color-mix(in srgb,var(--c-nom) 14%,var(--card))}
+.sub.d .bx span{background:color-mix(in srgb,var(--c-react) 14%,var(--card))}
+.cfg{font:700 clamp(17px,4.4vw,22px)/1.6 var(--mono);overflow-x:auto;white-space:nowrap;background:var(--oh-bg);border-radius:10px;padding:8px 12px}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ctrl input[type=range]{flex:1;min-width:180px;accent-color:var(--oh)}
+.ctrl b{font:700 18px var(--mono)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}
+.facts b{font-family:var(--mono)}
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;max-width:720px}
+.ptable button{aspect-ratio:1;border:1.5px solid var(--line);border-radius:5px;font:700 clamp(9px,1.9vw,13px) var(--mono);padding:0;cursor:pointer;color:var(--ink)}
+.ptable .s{background:color-mix(in srgb,var(--c-stru) 22%,var(--card))}
+.ptable .p{background:color-mix(in srgb,var(--c-nom) 22%,var(--card))}
+.ptable .d{background:color-mix(in srgb,var(--c-react) 22%,var(--card))}
+.ptable button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.order{font:700 15px/1.9 var(--mono);overflow-x:auto;white-space:nowrap}
+.nb{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;max-width:520px}
+.nb .opt{justify-content:center;font:700 17px var(--mono);padding:10px 4px}
+</style><div class="wrap">
+  <header class="head"><div class="eyebrow">Хімія · Самостійна робота</div><div class="brand"><h1>СР: атом, електронні конфігурації, ОВР</h1></div></header>
+  <section id="v-test" class="stack"></section>
+  <footer>Хімія з Артуром Валентиновичем · NovaШкола</footer>
+</div>
+<script>
+const OVR = (() => {
+
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwJt0FC8AbiZQi9ZByBeCdRuD8BOnVZMpK2fuoZ2KJNqt8k7bayhczqiv_50-ftWhumeA/exec';
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+const plain = h => { const d = document.createElement('div'); d.innerHTML = h.replace(/<sup>(.*?)<\/sup>/g, '($1)'); return d.textContent.replace(/\s+/g, ' ').trim(); };
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const fH = f => String(f).replace(/(\d+)/g, '<sub>$1</sub>');
+const SUBD = '₀₁₂₃₄₅₆₇₈₉', fU = f => String(f).replace(/\d/g, d => SUBD[d]);
+const sg = s => s > 0 ? '+' + s : s < 0 ? '−' + -s : '0';
+const sup = s => `<sup>${sg(s)}</sup>`;
+const LETTERS = 'АБВГ';
+function parse(f) { let i = 0; const g = () => { const m = {}; while (i < f.length && f[i] !== ')') { let sub; if (f[i] === '(') { i++; sub = g(); i++; } else { const s = /^[A-Z][a-z]?/.exec(f.slice(i))[0]; i += s.length; sub = { [s]:1 }; } const d = /^\d+/.exec(f.slice(i)); const k = d ? +d[0] : 1; if (d) i += d[0].length; for (const x in sub) m[x] = (m[x] || 0) + sub[x] * k; } return m; }; return g(); }
+
+/* формула → ступені окиснення всіх елементів */
+const SO = {
+ 'H2SO4':{ H:1, S:6, O:-2 }, 'SO2':{ S:4, O:-2 }, 'SO3':{ S:6, O:-2 }, 'H2S':{ H:1, S:-2 }, 'Na2SO3':{ Na:1, S:4, O:-2 }, 'K2S':{ K:1, S:-2 }, 'Al2(SO4)3':{ Al:3, S:6, O:-2 },
+ 'HNO3':{ H:1, N:5, O:-2 }, 'NO2':{ N:4, O:-2 }, 'NO':{ N:2, O:-2 }, 'N2O':{ N:1, O:-2 }, 'N2O3':{ N:3, O:-2 }, 'N2O5':{ N:5, O:-2 }, 'NH3':{ N:-3, H:1 }, 'NH4Cl':{ N:-3, H:1, Cl:-1 }, 'KNO2':{ K:1, N:3, O:-2 },
+ 'KMnO4':{ K:1, Mn:7, O:-2 }, 'MnO2':{ Mn:4, O:-2 }, 'K2MnO4':{ K:1, Mn:6, O:-2 }, 'MnCl2':{ Mn:2, Cl:-1 }, 'Mn2O7':{ Mn:7, O:-2 },
+ 'K2Cr2O7':{ K:1, Cr:6, O:-2 }, 'Cr2O3':{ Cr:3, O:-2 }, 'K2CrO4':{ K:1, Cr:6, O:-2 }, 'CrO3':{ Cr:6, O:-2 },
+ 'H3PO4':{ H:1, P:5, O:-2 }, 'PH3':{ P:-3, H:1 }, 'P2O5':{ P:5, O:-2 }, 'P2O3':{ P:3, O:-2 }, 'Ca3(PO4)2':{ Ca:2, P:5, O:-2 },
+ 'CO':{ C:2, O:-2 }, 'CO2':{ C:4, O:-2 }, 'CH4':{ C:-4, H:1 }, 'Na2CO3':{ Na:1, C:4, O:-2 },
+ 'KClO3':{ K:1, Cl:5, O:-2 }, 'HClO':{ H:1, Cl:1, O:-2 }, 'HClO4':{ H:1, Cl:7, O:-2 }, 'Cl2O7':{ Cl:7, O:-2 }, 'NaCl':{ Na:1, Cl:-1 },
+ 'Fe2O3':{ Fe:3, O:-2 }, 'FeO':{ Fe:2, O:-2 }, 'FeCl3':{ Fe:3, Cl:-1 }, 'FeSO4':{ Fe:2, S:6, O:-2 }, 'Fe(OH)3':{ Fe:3, O:-2, H:1 },
+ 'Cu2O':{ Cu:1, O:-2 }, 'CuO':{ Cu:2, O:-2 }, 'CuSO4':{ Cu:2, S:6, O:-2 }, 'SiO2':{ Si:4, O:-2 }, 'H2SiO3':{ H:1, Si:4, O:-2 },
+ 'H2O2':{ H:1, O:-1 }, 'CaH2':{ Ca:2, H:-1 }, 'OF2':{ O:2, F:-1 }, 'O2':{ O:0 }, 'N2':{ N:0 }, 'Cl2':{ Cl:0 }, 'Fe':{ Fe:0 }, 'S':{ S:0 },
+};
+const SPECIAL = new Set(['H2O2', 'CaH2', 'OF2']);
+const EN = { H:'Гідрогену', O:'Оксигену', S:'Сульфуру', N:'Нітрогену', Mn:'Мангану', Cr:'Хрому', P:'Фосфору', C:'Карбону', Cl:'Хлору', Fe:'Феруму', Cu:'Купруму', Si:'Силіцію', Na:'Натрію', K:'Калію', Al:'Алюмінію', Ca:'Кальцію', F:'Флуору' };
+
+/* калькулятор */
+function soSolution(f, target, full) {
+  const st = SO[f], m = parse(f), els = Object.keys(m);
+  const atoms = `<div class="soform">${els.map(e => `<span class="at"><small>${sg(st[e])}</small><span>${e}${m[e] > 1 ? `<sub style="font-size:.6em">${m[e]}</sub>` : ''}</span></span>`).join('')}</div>`;
+  if (els.length === 1) return (full ? atoms : '') + `<p>Проста речовина — ступінь окиснення 0.</p>`;
+  const t = target || els.find(e => !['H', 'O', 'K', 'Na', 'Ca', 'Al', 'F', 'Cl'].includes(e) || (e === 'Cl' && st.Cl > 0)) || els[0];
+  const known = els.filter(e => e !== t);
+  const eq = els.map(e => e === t ? (m[e] > 1 ? m[e] + 'x' : 'x') : `${m[e]}·(${sg(st[e])})`).join(' + ') + ' = 0';
+  const sumKnown = known.reduce((s, e) => s + m[e] * st[e], 0);
+  return (full ? atoms : '') + `<ol class="steps"><li>Відомі: ${known.map(e => `${e} = ${sg(st[e])}`).join(', ')}${SPECIAL.has(f) ? ' (тут виняток!)' : ''}; ${t} = x.</li><li>${eq}</li>
+    <li>${m[t] > 1 ? m[t] + 'x' : 'x'} = ${-sumKnown} → x = <b>${sg(st[t])}</b></li></ol>`;
+}
+
+/* ОВР: [реагенти, продукти, коефіцієнти, рівень, баланс, відновник, окисник, процеси] */
+const RX = [
+ [['Al', 'O2'], ['Al2O3'], [4, 3, 2], 1, ['Al⁰ − 3e⁻ → Al⁺³ │×4', 'O₂⁰ + 4e⁻ → 2O⁻² │×3'], 'Al', 'O2'],
+ [['Fe', 'Cl2'], ['FeCl3'], [2, 3, 2], 1, ['Fe⁰ − 3e⁻ → Fe⁺³ │×2', 'Cl₂⁰ + 2e⁻ → 2Cl⁻¹ │×3'], 'Fe', 'Cl2'],
+ [['H2', 'O2'], ['H2O'], [2, 1, 2], 1, ['H₂⁰ − 2e⁻ → 2H⁺¹ │×2', 'O₂⁰ + 4e⁻ → 2O⁻² │×1'], 'H2', 'O2'],
+ [['Zn', 'HCl'], ['ZnCl2', 'H2'], [1, 2, 1, 1], 1, ['Zn⁰ − 2e⁻ → Zn⁺² │×1', '2H⁺¹ + 2e⁻ → H₂⁰ │×1'], 'Zn', 'HCl'],
+ [['Mg', 'O2'], ['MgO'], [2, 1, 2], 1, ['Mg⁰ − 2e⁻ → Mg⁺² │×2', 'O₂⁰ + 4e⁻ → 2O⁻² │×1'], 'Mg', 'O2'],
+ [['Cu', 'O2'], ['CuO'], [2, 1, 2], 1, ['Cu⁰ − 2e⁻ → Cu⁺² │×2', 'O₂⁰ + 4e⁻ → 2O⁻² │×1'], 'Cu', 'O2'],
+ [['Fe2O3', 'H2'], ['Fe', 'H2O'], [1, 3, 2, 3], 2, ['Fe⁺³ + 3e⁻ → Fe⁰ │×2', 'H₂⁰ − 2e⁻ → 2H⁺¹ │×3'], 'H2', 'Fe2O3'],
+ [['CuO', 'H2'], ['Cu', 'H2O'], [1, 1, 1, 1], 1, ['Cu⁺² + 2e⁻ → Cu⁰ │×1', 'H₂⁰ − 2e⁻ → 2H⁺¹ │×1'], 'H2', 'CuO'],
+ [['P', 'O2'], ['P2O5'], [4, 5, 2], 2, ['P⁰ − 5e⁻ → P⁺⁵ │×4', 'O₂⁰ + 4e⁻ → 2O⁻² │×5'], 'P', 'O2'],
+ [['NH3', 'O2'], ['N2', 'H2O'], [4, 3, 2, 6], 2, ['2N⁻³ − 6e⁻ → N₂⁰ │×2', 'O₂⁰ + 4e⁻ → 2O⁻² │×3'], 'NH3', 'O2'],
+ [['Na', 'H2O'], ['NaOH', 'H2'], [2, 2, 2, 1], 1, ['Na⁰ − 1e⁻ → Na⁺¹ │×2', '2H⁺¹ + 2e⁻ → H₂⁰ │×1'], 'Na', 'H2O'],
+ [['Fe', 'CuSO4'], ['FeSO4', 'Cu'], [1, 1, 1, 1], 1, ['Fe⁰ − 2e⁻ → Fe⁺² │×1', 'Cu⁺² + 2e⁻ → Cu⁰ │×1'], 'Fe', 'CuSO4'],
+ [['H2S', 'O2'], ['SO2', 'H2O'], [2, 3, 2, 2], 2, ['S⁻² − 6e⁻ → S⁺⁴ │×2', 'O₂⁰ + 4e⁻ → 2O⁻² │×3'], 'H2S', 'O2'],
+ [['Mg', 'CO2'], ['MgO', 'C'], [2, 1, 2, 1], 2, ['Mg⁰ − 2e⁻ → Mg⁺² │×2', 'C⁺⁴ + 4e⁻ → C⁰ │×1'], 'Mg', 'CO2'],
+ [['Fe2O3', 'CO'], ['Fe', 'CO2'], [1, 3, 2, 3], 2, ['Fe⁺³ + 3e⁻ → Fe⁰ │×2', 'C⁺² − 2e⁻ → C⁺⁴ │×3'], 'CO', 'Fe2O3'],
+ [['Al', 'CuCl2'], ['AlCl3', 'Cu'], [2, 3, 2, 3], 2, ['Al⁰ − 3e⁻ → Al⁺³ │×2', 'Cu⁺² + 2e⁻ → Cu⁰ │×3'], 'Al', 'CuCl2'],
+ [['Cl2', 'KI'], ['KCl', 'I2'], [1, 2, 2, 1], 2, ['2I⁻¹ − 2e⁻ → I₂⁰ │×1', 'Cl₂⁰ + 2e⁻ → 2Cl⁻¹ │×1'], 'KI', 'Cl2'],
+ [['Cu', 'HNO3'], ['Cu(NO3)2', 'NO2', 'H2O'], [1, 4, 1, 2, 2], 3, ['Cu⁰ − 2e⁻ → Cu⁺² │×1', 'N⁺⁵ + 1e⁻ → N⁺⁴ │×2'], 'Cu', 'HNO3'],
+ [['Cu', 'H2SO4'], ['CuSO4', 'SO2', 'H2O'], [1, 2, 1, 1, 2], 3, ['Cu⁰ − 2e⁻ → Cu⁺² │×1', 'S⁺⁶ + 2e⁻ → S⁺⁴ │×1'], 'Cu', 'H2SO4'],
+ [['MnO2', 'HCl'], ['MnCl2', 'Cl2', 'H2O'], [1, 4, 1, 1, 2], 3, ['Mn⁺⁴ + 2e⁻ → Mn⁺² │×1', '2Cl⁻¹ − 2e⁻ → Cl₂⁰ │×1'], 'HCl', 'MnO2'],
+ [['C', 'HNO3'], ['CO2', 'NO2', 'H2O'], [1, 4, 1, 4, 2], 3, ['C⁰ − 4e⁻ → C⁺⁴ │×1', 'N⁺⁵ + 1e⁻ → N⁺⁴ │×4'], 'C', 'HNO3'],
+ [['NH3', 'O2'], ['NO', 'H2O'], [4, 5, 4, 6], 3, ['N⁻³ − 5e⁻ → N⁺² │×4', 'O₂⁰ + 4e⁻ → 2O⁻² │×5'], 'NH3', 'O2'],
+ [['KClO3'], ['KCl', 'O2'], [2, 2, 3], 3, ['Cl⁺⁵ + 6e⁻ → Cl⁻¹ │×2', '2O⁻² − 4e⁻ → O₂⁰ │×3'], null, null],
+];
+const NOT = ['NaOH + HCl → NaCl + H₂O', 'CaCO₃ → CaO + CO₂', 'CaO + H₂O → Ca(OH)₂', 'BaCl₂ + H₂SO₄ → BaSO₄ + 2HCl', 'SO₃ + H₂O → H₂SO₄', 'Cu(OH)₂ → CuO + H₂O', 'AgNO₃ + NaCl → AgCl + NaNO₃', 'CO₂ + Ca(OH)₂ → CaCO₃ + H₂O', 'CuSO₄ + 2NaOH → Cu(OH)₂ + Na₂SO₄', 'Na₂O + CO₂ → Na₂CO₃'];
+const eqo = r => ({ L:r[0], R:r[1], ans:r[2], lvl:r[3], bal:r[4], red:r[5], ox:r[6], all:[...r[0], ...r[1]] });
+const eqText = (eq, c) => eq.L.map((f, i) => (c && c[i] > 1 ? c[i] : '') + fU(f)).join(' + ') + ' → ' + eq.R.map((f, i) => (c && c[eq.L.length + i] > 1 ? c[eq.L.length + i] : '') + fU(f)).join(' + ');
+function counts(eq, c) { const L = {}, R = {}; eq.L.forEach((f, i) => { const m = parse(f); for (const x in m) L[x] = (L[x] || 0) + m[x] * c[i]; }); eq.R.forEach((f, i) => { const m = parse(f); for (const x in m) R[x] = (R[x] || 0) + m[x] * c[eq.L.length + i]; }); return { L, R, els:[...new Set([...Object.keys(L), ...Object.keys(R)])] }; }
+const balanced = (eq, c) => { const k = counts(eq, c); return k.els.every(e => k.L[e] === k.R[e]); };
+function balUI(eq, c, lock) {
+  const k = counts(eq, c);
+  const sp = (f, i) => `<span class="sp"><span class="stepper"><button data-c="${i}" data-d="1" aria-label="Більше" ${lock ? 'disabled' : ''}>▲</button><span class="${c[i] === 1 ? 'one' : ''}">${c[i]}</span><button data-c="${i}" data-d="-1" aria-label="Менше" ${lock || c[i] < 2 ? 'disabled' : ''}>▼</button></span>${fU(f)}</span>`;
+  return `<div class="eqb">${eq.L.map((f, i) => sp(f, i)).join('<span class="op">+</span>')}<span class="op">→</span>${eq.R.map((f, i) => sp(f, eq.L.length + i)).join('<span class="op">+</span>')}</div>
+    <table class="cnt"><tr><th>Елемент</th><th>Ліворуч</th><th>Праворуч</th></tr>${k.els.map(e => { const ok = k.L[e] === k.R[e]; return `<tr><td>${e}</td><td class="${ok ? 'okc' : 'badc'}">${k.L[e] || 0}</td><td class="${ok ? 'okc' : 'badc'}">${k.R[e] || 0}</td></tr>`; }).join('')}</table>`;
+}
+const wireBal = (box, c, re) => box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const i = +b.dataset.c; c[i] = Math.max(1, Math.min(12, c[i] + +b.dataset.d)); re(); });
+
+/* ===== метод напівреакцій ===== */
+/* реакції: схема, середовище, напівреакції (ок — окисник), множники, іонне, молекулярне, сума коеф. */
+const HRX = [
+ { n:'KMnO₄ + Na₂SO₃ (кисле)', sch:'KMnO₄ + Na₂SO₃ + H₂SO₄ → MnSO₄ + Na₂SO₄ + K₂SO₄ + H₂O', med:'кисле',
+   pairs:'MnO₄⁻ → Mn²⁺ (окисник); SO₃²⁻ → SO₄²⁻ (відновник)',
+   ox:'MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O', red:'SO₃²⁻ + H₂O − 2e⁻ → SO₄²⁻ + 2H⁺', k:[2, 5],
+   ion:'2MnO₄⁻ + 5SO₃²⁻ + 6H⁺ → 2Mn²⁺ + 5SO₄²⁻ + 3H₂O', mol:'2KMnO₄ + 5Na₂SO₃ + 3H₂SO₄ → 2MnSO₄ + 5Na₂SO₄ + K₂SO₄ + 3H₂O', sum:21 },
+ { n:'KMnO₄ + Na₂SO₃ (нейтральне)', sch:'KMnO₄ + Na₂SO₃ + H₂O → MnO₂ + Na₂SO₄ + KOH', med:'нейтральне',
+   pairs:'MnO₄⁻ → MnO₂ (окисник); SO₃²⁻ → SO₄²⁻ (відновник)',
+   ox:'MnO₄⁻ + 2H₂O + 3e⁻ → MnO₂ + 4OH⁻', red:'SO₃²⁻ + 2OH⁻ − 2e⁻ → SO₄²⁻ + H₂O', k:[2, 3],
+   ion:'2MnO₄⁻ + 3SO₃²⁻ + H₂O → 2MnO₂ + 3SO₄²⁻ + 2OH⁻', mol:'2KMnO₄ + 3Na₂SO₃ + H₂O → 2MnO₂ + 3Na₂SO₄ + 2KOH', sum:13 },
+ { n:'KMnO₄ + Na₂SO₃ (лужне)', sch:'KMnO₄ + Na₂SO₃ + KOH → K₂MnO₄ + Na₂SO₄ + H₂O', med:'лужне',
+   pairs:'MnO₄⁻ → MnO₄²⁻ (окисник); SO₃²⁻ → SO₄²⁻ (відновник)',
+   ox:'MnO₄⁻ + 1e⁻ → MnO₄²⁻', red:'SO₃²⁻ + 2OH⁻ − 2e⁻ → SO₄²⁻ + H₂O', k:[2, 1],
+   ion:'2MnO₄⁻ + SO₃²⁻ + 2OH⁻ → 2MnO₄²⁻ + SO₄²⁻ + H₂O', mol:'2KMnO₄ + Na₂SO₃ + 2KOH → 2K₂MnO₄ + Na₂SO₄ + H₂O', sum:9 },
+ { n:'KMnO₄ + HCl (конц)', sch:'KMnO₄ + HCl → KCl + MnCl₂ + Cl₂ + H₂O', med:'кисле',
+   pairs:'MnO₄⁻ → Mn²⁺ (окисник); Cl⁻ → Cl₂ (відновник)',
+   ox:'MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O', red:'2Cl⁻ − 2e⁻ → Cl₂', k:[2, 5],
+   ion:'2MnO₄⁻ + 10Cl⁻ + 16H⁺ → 2Mn²⁺ + 5Cl₂ + 8H₂O', mol:'2KMnO₄ + 16HCl → 2KCl + 2MnCl₂ + 5Cl₂ + 8H₂O', sum:35 },
+ { n:'KMnO₄ + H₂O₂', sch:'KMnO₄ + H₂O₂ + H₂SO₄ → MnSO₄ + O₂ + K₂SO₄ + H₂O', med:'кисле',
+   pairs:'MnO₄⁻ → Mn²⁺ (окисник); H₂O₂ → O₂ (відновник)',
+   ox:'MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O', red:'H₂O₂ − 2e⁻ → O₂ + 2H⁺', k:[2, 5],
+   ion:'2MnO₄⁻ + 5H₂O₂ + 6H⁺ → 2Mn²⁺ + 5O₂ + 8H₂O', mol:'2KMnO₄ + 5H₂O₂ + 3H₂SO₄ → 2MnSO₄ + 5O₂ + K₂SO₄ + 8H₂O', sum:26 },
+ { n:'KMnO₄ + FeSO₄', sch:'KMnO₄ + FeSO₄ + H₂SO₄ → MnSO₄ + Fe₂(SO₄)₃ + K₂SO₄ + H₂O', med:'кисле',
+   pairs:'MnO₄⁻ → Mn²⁺ (окисник); Fe²⁺ → Fe³⁺ (відновник)',
+   ox:'MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O', red:'Fe²⁺ − 1e⁻ → Fe³⁺', k:[1, 5],
+   ion:'MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O', mol:'2KMnO₄ + 10FeSO₄ + 8H₂SO₄ → 2MnSO₄ + 5Fe₂(SO₄)₃ + K₂SO₄ + 8H₂O', sum:36,
+   note:'У Fe₂(SO₄)₃ два атоми Fe, тому молекулярне рівняння подвоюємо.' },
+ { n:'K₂Cr₂O₇ + KI', sch:'K₂Cr₂O₇ + KI + H₂SO₄ → Cr₂(SO₄)₃ + I₂ + K₂SO₄ + H₂O', med:'кисле',
+   pairs:'Cr₂O₇²⁻ → 2Cr³⁺ (окисник); I⁻ → I₂ (відновник)',
+   ox:'Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O', red:'2I⁻ − 2e⁻ → I₂', k:[1, 3],
+   ion:'Cr₂O₇²⁻ + 6I⁻ + 14H⁺ → 2Cr³⁺ + 3I₂ + 7H₂O', mol:'K₂Cr₂O₇ + 6KI + 7H₂SO₄ → Cr₂(SO₄)₃ + 3I₂ + 4K₂SO₄ + 7H₂O', sum:29 },
+ { n:'CrCl₃ + H₂O₂ (лужне)', sch:'CrCl₃ + H₂O₂ + KOH → K₂CrO₄ + KCl + H₂O', med:'лужне',
+   pairs:'Cr³⁺ → CrO₄²⁻ (відновник); H₂O₂ → OH⁻ (окисник)',
+   ox:'H₂O₂ + 2e⁻ → 2OH⁻', red:'Cr³⁺ + 8OH⁻ − 3e⁻ → CrO₄²⁻ + 4H₂O', k:[3, 2],
+   ion:'2Cr³⁺ + 3H₂O₂ + 10OH⁻ → 2CrO₄²⁻ + 8H₂O', mol:'2CrCl₃ + 3H₂O₂ + 10KOH → 2K₂CrO₄ + 6KCl + 8H₂O', sum:31 },
+ { n:'Cu + HNO₃ (розб)', sch:'Cu + HNO₃ → Cu(NO₃)₂ + NO + H₂O', med:'кисле',
+   pairs:'NO₃⁻ → NO (окисник); Cu → Cu²⁺ (відновник)',
+   ox:'NO₃⁻ + 4H⁺ + 3e⁻ → NO + 2H₂O', red:'Cu − 2e⁻ → Cu²⁺', k:[2, 3],
+   ion:'3Cu + 2NO₃⁻ + 8H⁺ → 3Cu²⁺ + 2NO + 4H₂O', mol:'3Cu + 8HNO₃ → 3Cu(NO₃)₂ + 2NO + 4H₂O', sum:20,
+   note:'Ще 6 NO₃⁻ — спостерігачі, вони йдуть у сіль Cu(NO₃)₂, тому HNO₃ разом 2 + 6 = 8.' },
+ { n:'Zn + HNO₃ (дуже розб)', sch:'Zn + HNO₃ → Zn(NO₃)₂ + NH₄NO₃ + H₂O', med:'кисле',
+   pairs:'NO₃⁻ → NH₄⁺ (окисник); Zn → Zn²⁺ (відновник)',
+   ox:'NO₃⁻ + 10H⁺ + 8e⁻ → NH₄⁺ + 3H₂O', red:'Zn − 2e⁻ → Zn²⁺', k:[1, 4],
+   ion:'4Zn + NO₃⁻ + 10H⁺ → 4Zn²⁺ + NH₄⁺ + 3H₂O', mol:'4Zn + 10HNO₃ → 4Zn(NO₃)₂ + NH₄NO₃ + 3H₂O', sum:22 },
+];
+
+/* розбір по кроках */
+
+const HMED = [
+ ['KMnO₄', 'кисле', 'Mn²⁺ (безбарвний розчин)', ['MnO₂ (бурий осад)', 'MnO₄²⁻ (зелений розчин)', 'Mn (метал)']],
+ ['KMnO₄', 'нейтральне', 'MnO₂ (бурий осад)', ['Mn²⁺ (безбарвний розчин)', 'MnO₄²⁻ (зелений розчин)', 'Mn (метал)']],
+ ['KMnO₄', 'лужне', 'MnO₄²⁻ (зелений розчин)', ['Mn²⁺ (безбарвний розчин)', 'MnO₂ (бурий осад)', 'Mn (метал)']],
+ ['K₂Cr₂O₇', 'кисле', 'Cr³⁺ (зелений розчин)', ['CrO₄²⁻ (жовтий розчин)', 'Cr (метал)', 'Cr²⁺']],
+ ['HNO₃ (конц) з міддю', 'кисле', 'NO₂ (бурий газ)', ['NO (безбарвний газ)', 'NH₄⁺', 'H₂']],
+ ['HNO₃ (розб) з міддю', 'кисле', 'NO (безбарвний газ)', ['NO₂ (бурий газ)', 'H₂', 'N₂O₅']],
+ ['H₂SO₄ (конц) з міддю', 'кисле', 'SO₂', ['H₂', 'H₂S', 'SO₃']],
+];
+function hMed() { const [ox, m, r, w] = pick(HMED), o = shuffle([r, ...w]);
+  return { k:'hmed', q:`На що відновлюється <b>${ox}</b> (середовище: ${m})?`, opts:o, ri:o.indexOf(r), right:r, sol:[`${ox}, ${m} середовище → ${r}.`] }; }
+const HALF = HRX.flatMap(r => [r.ox, r.red]).filter((v, i, a) => a.indexOf(v) === i);
+function breakHalf(h) { const w = new Set();
+  w.add(h.replace(/(\d+)H⁺/, (_, n) => (+n + 2) + 'H⁺').replace(/^MnO₄⁻ \+ H⁺/, 'MnO₄⁻ + 3H⁺'));
+  w.add(h.replace(/(\d*)e⁻/, (_, n) => ((+n || 1) + 1) + 'e⁻'));
+  w.add(h.replace(/(\d+)H₂O/, (_, n) => (+n + 1) + 'H₂O').replace(/(?<![\d])H₂O(?![\d])/, '2H₂O'));
+  w.add(h.includes('+ ') && h.includes('e⁻') ? h.replace(/ \+ (\d*)e⁻/, ' − $1e⁻').replace(/ − (\d*)e⁻/, ' + $1e⁻') : h + ' ');
+  const n = +(/(\d*)e⁻/.exec(h)[1] || 1);
+  w.add(h.replace(/(\d*)e⁻/, (n + 2) + 'e⁻'));
+  if (n > 1) w.add(h.replace(/(\d*)e⁻/, (n - 1) + 'e⁻'));
+  w.add(h.replace(/ \+ (\d*e⁻)/, ' − $1').replace(/ − (\d*e⁻)/, (m, e) => m.startsWith(' −') && !h.includes(' + ' + e) ? ' + ' + e : m));
+  w.add(h + ' + H₂O');
+  w.delete(h); return [...w].filter(x => x !== h && x.trim() !== h); }
+function hHalf() { const r = pick(HRX), which = Math.random() < .5 ? 'ox' : 'red', h = r[which], w = shuffle(breakHalf(h)).slice(0, 3);
+  const o = shuffle([h, ...w]);
+  return { k:'hhalf', q:`Реакція <span class="f">${r.sch}</span> (${r.med} середовище). Яка напівреакція ${which === 'ox' ? '<b>окисника</b>' : '<b>відновника</b>'} записана правильно?`, opts:o, ri:o.indexOf(h), right:h,
+    sol:['Перевір по черзі: атоми, Оксиген і Гідроген за правилами середовища, заряд.', `Правильно: ${h}`] }; }
+function hEl() { const h = pick(HALF), n = +(/(\d*)e⁻/.exec(h)[1] || 1), o = shuffle([n, ...shuffle([1, 2, 3, 4, 5, 6, 8].filter(x => x !== n)).slice(0, 3)]);
+  return { k:'hel', q:`Скільки електронів у напівреакції: <span class="f">${h.replace(/(\d*)e⁻/, '<b>?</b>e⁻')}</span>`, opts:o.map(String), ri:o.indexOf(n), right:String(n),
+    sol:['Порахуй сумарний заряд ліворуч і праворуч (без електронів).', `Різниця зарядів = ${n} → ${n}e⁻.`] }; }
+function hSum() { const r = pick(HRX), s = r.sum, o = shuffle([s, ...shuffle([s - 2, s + 2, s + 1, s - 3, s + 4].filter(x => x > 3)).slice(0, 3)]);
+  return { k:'hsum', q:`Склади рівняння методом напівреакцій і знайди суму коефіцієнтів у молекулярному рівнянні: <span class="f">${r.sch}</span>`, opts:o.map(String), ri:o.indexOf(s), right:String(s),
+    sol:[r.ox + ` │×${r.k[0]}`, r.red + ` │×${r.k[1]}`, r.mol] }; }
+
+/* ---------- генератори ---------- */
+const KINDS = { so:{ n:'Ступінь окиснення', c:'var(--c-stru)' }, form:{ n:'Формула за ступенем', c:'var(--c-nom)' }, rec:{ n:'Чи це ОВР?', c:'var(--c-calc)' }, proc:{ n:'Окиснення / відновлення', c:'var(--c-prop)' }, role:{ n:'Окисник і відновник', c:'var(--c-react)' }, bal:{ n:'Електронний баланс', c:'var(--c-prod)' }, hmed:{ n:'Напівреакції: середовище', c:'var(--c-stru)' }, hhalf:{ n:'Напівреакція', c:'var(--c-nom)' }, hel:{ n:'Напівреакції: електрони', c:'var(--c-calc)' }, hsum:{ n:'Напівреакції: сума коефіцієнтів', c:'var(--c-react)' } };
+const SOB = [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7];
+function gSo() {
+  const f = pick(Object.keys(SO)), st = SO[f], els = Object.keys(st);
+  let e = SPECIAL.has(f) ? (f === 'CaH2' ? 'H' : 'O') : (els.length === 1 ? els[0] : pick(els.filter(x => !['H', 'O', 'K', 'Na', 'Ca'].includes(x)).concat(Math.random() < .15 && els.includes('O') ? ['O'] : [])) || els[0]);
+  return { k:'so', so:1, q:`Визнач ступінь окиснення ${EN[e]} у сполуці <b class="f">${fH(f)}</b>.`, ans:st[e], right:sg(st[e]), sol:[soSolution(f, e)] };
+}
+const OXF = { N:{ 1:'N2O', 2:'NO', 3:'N2O3', 4:'NO2', 5:'N2O5' }, S:{ 4:'SO2', 6:'SO3' }, P:{ 3:'P2O3', 5:'P2O5' }, Cl:{ 1:'Cl2O', 7:'Cl2O7' }, Mn:{ 2:'MnO', 4:'MnO2', 7:'Mn2O7' }, Cr:{ 2:'CrO', 3:'Cr2O3', 6:'CrO3' }, Fe:{ 2:'FeO', 3:'Fe2O3' }, Cu:{ 1:'Cu2O', 2:'CuO' }, C:{ 2:'CO', 4:'CO2' }, Pb:{ 2:'PbO', 4:'PbO2' } };
+const oxFor = (e, s) => s % 2 ? `${e}2O${s > 1 ? s : ''}` : `${e}O${s / 2 > 1 ? s / 2 : ''}`;
+function gForm() {
+  const e = pick(Object.keys(OXF)), s = +pick(Object.keys(OXF[e])), right = OXF[e][s];
+  const pool = shuffle([...new Set([1, 2, 3, 4, 5, 6, 7].filter(x => x !== s).map(x => oxFor(e, x)).concat([`${e}${s}O2`, `${e}O${s}`]))].filter(x => x !== right));
+  const o = shuffle([right, ...pool.slice(0, 3)]);
+  return { k:'form', q:`Яка формула оксиду, у якому ступінь окиснення ${EN[e] || e} дорівнює <b>${sg(s)}</b>?`, opts:o.map(fH), ri:o.indexOf(right), right:fH(right),
+    sol:[`Оксиген — −2. Сума має дорівнювати 0.`, `${fH(right)}: ${parse(right)[e]}·(${sg(s)}) + ${parse(right).O || 1}·(−2) = 0 ✓`] };
+}
+function gRec() {
+  const yes = Math.random() < .6;
+  if (yes) { const r = eqo(pick(RX)), o = shuffle([eqText(r, r.ans), ...shuffle(NOT).slice(0, 3)]); return { k:'rec', q:'Яка з реакцій є окисно-відновною?', opts:o, ri:o.indexOf(eqText(r, r.ans)), right:eqText(r, r.ans), sol:['Ступені окиснення змінюються: ' + r.bal.map(b => b.split('│')[0]).join('; ') + '.', 'Решта — реакції обміну, сполучення чи розкладу без зміни ступенів окиснення.'] }; }
+  const n = pick(NOT), rs = shuffle(RX).slice(0, 3).map(r => eqText(eqo(r), r[2])), o = shuffle([n, ...rs]);
+  return { k:'rec', q:'Яка з реакцій <b>НЕ</b> є окисно-відновною?', opts:o, ri:o.indexOf(n), right:n, sol:[`У реакції ${n} ступені окиснення всіх елементів не змінюються.`, 'В інших є прості речовини — ступені окиснення змінюються.'] };
+}
+const PR = [['S', 0, 4], ['S', 6, 4], ['S', -2, 6], ['N', -3, 0], ['N', 5, 2], ['N', 5, 4], ['Fe', 2, 3], ['Fe', 3, 0], ['Mn', 7, 2], ['Mn', 4, 2], ['Cl', 0, -1], ['Cl', -1, 0], ['Cu', 2, 0], ['Cu', 0, 2], ['C', 0, 4], ['C', 4, 0], ['Cr', 6, 3], ['Zn', 0, 2], ['Al', 0, 3], ['P', 0, 5], ['H', 1, 0], ['H', 0, 1]];
+function gProc() {
+  const [e, a, b] = pick(PR), n = Math.abs(b - a), ox = b > a;
+  const v = [[`окиснення, віддає ${n} e⁻`, ox], [`відновлення, приймає ${n} e⁻`, !ox], [`окиснення, приймає ${n} e⁻`, false], [`відновлення, віддає ${n} e⁻`, false]];
+  const right = v.find(x => x[1])[0], o = shuffle(v.map(x => x[0]));
+  return { k:'proc', q:`Процес <b class="f">${e}${sup(a)} → ${e}${sup(b)}</b> — це:`, opts:o, ri:o.indexOf(right), right,
+    sol:[`Ступінь окиснення ${b > a ? 'зростає' : 'зменшується'} на ${n}: ${sg(a)} → ${sg(b)}.`, `${ox ? 'Зростає → атом віддає електрони → окиснення.' : 'Зменшується → атом приймає електрони → відновлення.'}`] };
+}
+function gRole() {
+  const r = eqo(pick(RX.filter(x => x[5]))), want = Math.random() < .5 ? 'ox' : 'red';
+  const ans = r[want], sp = [...new Set([...r.L, ...r.R])].filter(x => x !== ans); for (const x of shuffle(['H2O', 'H2', 'O2', 'CO2', 'HCl'])) if (sp.length < 3 && !sp.includes(x) && x !== ans) sp.push(x); const o = shuffle(sp).slice(0, 3).concat([ans]);
+  const so = shuffle(o);
+  return { k:'role', q:`У реакції <b class="f">${eqText(r, r.ans)}</b> ${want === 'ox' ? '<b>окисником</b>' : '<b>відновником</b>'} є:`, opts:so.map(fH), ri:so.indexOf(ans), right:fH(ans),
+    sol:[r.bal.join('<br>'), `Відновник віддає електрони (${fH(r.red)}), окисник — приймає (${fH(r.ox)}).`] };
+}
+function gBal(lvl, test) { const r = eqo(pick(RX.filter(x => (!lvl || x[3] === lvl) && (!test || x[2].some(v => v > 1))))); return { k:'bal', eq:r, c:r.all.map(() => 1), q:'Розстав коефіцієнти методом електронного балансу.', right:eqText(r, r.ans), sol:[`<div class="bal">${r.bal.join('<br>')}</div>`, eqText(r, r.ans)] }; }
+const GEN = { so:gSo, form:gForm, rec:gRec, proc:gProc, role:gRole, bal:() => gBal(), hmed:hMed, hhalf:hHalf, hel:hEl, hsum:hSum };
+
+const okOf = t => t.k === 'bal' ? balanced(t.eq, t.c) && t.c.reduce(gcd) === 1 : t.so ? t.a2 === t.ans : t.a2 === t.ri;
+const ansTxt = t => t.k === 'bal' ? eqText(t.eq, t.c) : t.a2 == null ? '—' : t.so ? sg(t.a2) : plain(t.opts[t.a2]);
+function ansUI(t) {
+  if (t.k === 'bal') return balUI(t.eq, t.c, t.lock);
+  if (t.so) return `<div class="sog">${SOB.map(v => `<button class="opt ${t.a2 === v ? 'sel' : ''}" data-v="${v}">${sg(v)}</button>`).join('')}</div>`;
+  return `<div class="opts">${t.opts.map((o, i) => `<button class="opt ${t.a2 === i ? 'sel' : ''}" data-i="${i}"><span class="k">${LETTERS[i]}</span><span class="f">${o}</span></button>`).join('')}</div>`;
+}
+return { GEN, KINDS, okOf, ansTxt, ansUI, wireBal, gBal, eqText };
+})();
+const EC = (() => {
+
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwJt0FC8AbiZQi9ZByBeCdRuD8BOnVZMpK2fuoZ2KJNqt8k7bayhczqiv_50-ftWhumeA/exec';
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+const plain = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+const LETTERS = 'АБВГ';
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', sp = n => String(n).split('').map(d => SUP[d]).join('');
+
+const EL = [null, ['H', 'Гідроген'], ['He', 'Гелій'], ['Li', 'Літій'], ['Be', 'Берилій'], ['B', 'Бор'], ['C', 'Карбон'], ['N', 'Нітроген'], ['O', 'Оксиген'], ['F', 'Флуор'], ['Ne', 'Неон'],
+  ['Na', 'Натрій'], ['Mg', 'Магній'], ['Al', 'Алюміній'], ['Si', 'Силіцій'], ['P', 'Фосфор'], ['S', 'Сульфур'], ['Cl', 'Хлор'], ['Ar', 'Аргон'], ['K', 'Калій'], ['Ca', 'Кальцій'],
+  ['Sc', 'Скандій'], ['Ti', 'Титан'], ['V', 'Ванадій'], ['Cr', 'Хром'], ['Mn', 'Манган'], ['Fe', 'Ферум'], ['Co', 'Кобальт'], ['Ni', 'Нікол'], ['Cu', 'Купрум'], ['Zn', 'Цинк'],
+  ['Ga', 'Галій'], ['Ge', 'Германій'], ['As', 'Арсен'], ['Se', 'Селен'], ['Br', 'Бром'], ['Kr', 'Криптон']];
+const G = Z => EL[Z][1].endsWith('ій') ? EL[Z][1].slice(0, -2) + 'ію' : EL[Z][1] + 'у';
+const FILL = ['1s', '2s', '2p', '3s', '3p', '4s', '3d', '4p'];
+const CAP = { s:2, p:6, d:10 };
+const WRITE = ['1s', '2s', '2p', '3s', '3p', '3d', '4s', '4p'];
+/* конфігурація: обʼєкт {підрівень: електрони} */
+function conf(Z, noExc) {
+  const c = {}; let e = Z;
+  for (const s of FILL) { if (!e) break; const k = Math.min(e, CAP[s[1]]); c[s] = k; e -= k; }
+  if (!noExc && (Z === 24 || Z === 29)) { c['4s'] = 1; c['3d'] = Z === 24 ? 5 : 10; }
+  return c;
+}
+const fmt = (c, short) => { const keys = WRITE.filter(s => c[s]);
+  if (short) { const core = keys.filter(s => ['1s', '2s', '2p', '3s', '3p'].includes(s)); const full = core.length === 5 && c['3p'] === 6 && keys.some(s => s[0] === '4' || s === '3d');
+    if (full) return '[Ar] ' + keys.filter(s => !core.includes(s)).map(s => s + sp(c[s])).join(''); }
+  return keys.map(s => s + sp(c[s])).join(''); };
+const lastSub = Z => { if (Z === 24 || Z === 29) return '3d'; const c = conf(Z, true); return FILL.filter(s => c[s]).pop(); };
+const block = Z => lastSub(Z)[1];
+const period = Z => Z <= 2 ? 1 : Z <= 10 ? 2 : Z <= 18 ? 3 : 4;
+function unpaired(c) { let u = 0; for (const s in c) { const m = CAP[s[1]] / 2, n = c[s]; u += n <= m ? n : 2 * m - n; } return u; }
+const outer = Z => { const c = conf(Z), n = period(Z); return Object.keys(c).filter(s => +s[0] === n).reduce((a, s) => a + c[s], 0); };
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+function group(Z) {
+  const b = block(Z), c = conf(Z);
+  if (Z === 2) return 'VIIIА';
+  if (b === 's') return ROMAN[c[period(Z) + 's']] + 'А';
+  if (b === 'p') return ROMAN[2 + c[period(Z) + 'p']] + 'А';
+  const v = c['3d'] + c['4s']; return (v >= 8 && v <= 10 ? 'VIII' : v === 11 ? 'I' : v === 12 ? 'II' : ROMAN[v]) + 'Б';
+}
+function ionConf(Z, q) { const c = { ...conf(Z) };
+  if (q < 0) { let e = -q; for (const s of FILL) { const free = CAP[s[1]] - (c[s] || 0); if (free > 0 && e) { const k = Math.min(free, e); c[s] = (c[s] || 0) + k; e -= k; } } return c; }
+  let e = q; for (const s of ['4p', '4s', '3d', '3p', '3s', '2p']) { while (e && c[s]) { c[s]--; e--; } if (!c[s]) delete c[s]; } return c; }
+
+/* ---------- інтерактив ---------- */
+const POS = Z => { const p = period(Z); if (Z === 1) return [1, 1]; if (Z === 2) return [1, 18];
+  if (p === 2 || p === 3) { const st = p === 2 ? 3 : 11, i = Z - st; return [p, i < 2 ? i + 1 : i + 11]; }
+  return [4, Z - 18]; };
+function orbHTML(c) {
+  return WRITE.filter(s => c[s] != null).map(s => { const m = CAP[s[1]] / 2, n = c[s], box = Array(m).fill('');
+    for (let i = 0; i < n; i++) box[i % m] += i < m ? '↑' : '↓';
+    return `<div class="sub ${s[1]}"><div class="bx">${box.map(x => `<span>${x}</span>`).join('')}</div><small>${s}</small></div>`; }).join('');
+}
+function draw() {
+  const Z = +$('zr').value, c = conf(Z);
+  $('zv').textContent = `${EL[Z][0]} — ${EL[Z][1]}`;
+  document.querySelectorAll('#pt button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.z === Z));
+  $('cfgOut').textContent = `${EL[Z][0]}: ${fmt(c)}` + (Z > 20 ? `   ·   ${fmt(c, true)}` : '');
+  $('orbOut').innerHTML = orbHTML(c);
+  $('factOut').innerHTML = `<span>Електронів</span><b>${Z}</b><span>Тип</span><b>${block(Z)}-елемент</b><span>Період / група</span><b>${period(Z)} / ${group(Z)}</b>
+    <span>На зовнішньому рівні</span><b>${outer(Z)}</b><span>Неспарених</span><b>${unpaired(c)}</b>${Z === 24 || Z === 29 ? '<span>Увага</span><b>«провал» електрона 4s → 3d</b>' : ''}`;
+}
+
+/* ---------- генератори ---------- */
+const KINDS = { conf:{ n:'Електронна формула', c:'var(--c-stru)' }, who:{ n:'Який це елемент?', c:'var(--c-nom)' }, blk:{ n:'s-, p- чи d-елемент', c:'var(--c-calc)' }, unp:{ n:'Неспарені електрони', c:'var(--c-prop)' }, out:{ n:'Зовнішній рівень', c:'var(--c-prod)' }, ion:{ n:'Йони', c:'var(--c-react)' } };
+const pickZ = () => Math.random() < .45 ? ri(19, 36) : ri(3, 18);
+function confWrong(Z) {
+  const c = conf(Z), right = fmt(c), out = new Set();
+  const tries = [];
+  if (Z > 20) { const w = conf(Z, true); if (Z === 24 || Z === 29) tries.push(w);
+    const x = { ...c }; if (x['3d']) { const t = Math.min(x['3d'], 2); x['3d'] -= t; x['4p'] = (x['4p'] || 0) + t; if (x['4p'] > 6) x['4p'] = 6; tries.push(x); } }
+  if (Z >= 19 && Z <= 20) { const x = { ...c }; delete x['4s']; x['3d'] = Z - 18; tries.push(x); }
+  [-1, 1, 2, -2, -3].forEach(d => { const z2 = Z + d; if (z2 >= 1 && z2 <= 36) tries.push(conf(z2)); });
+  const x = { ...c }, last = lastSub(Z); if (x[last] > 1) { x[last]--; tries.push(x); }
+  for (const t of tries) { const s = fmt(t); if (s !== right) out.add(s); }
+  return shuffle([...out]).slice(0, 3);
+}
+function gConf() {
+  const Z = pickZ(), right = fmt(conf(Z)), o = shuffle([right, ...confWrong(Z)]);
+  return { k:'conf', q:`Яка електронна формула атома <b>${G(Z)}</b> (Z = ${Z})?`, opts:o, ri:o.indexOf(right), right,
+    sol:[`${Z} електронів, порядок заповнення 1s 2s 2p 3s 3p 4s 3d 4p.`, Z === 24 || Z === 29 ? 'Виняток: «провал» електрона з 4s на 3d.' : '', `${EL[Z][0]}: ${right}`].filter(Boolean) };
+}
+function gWho() {
+  const Z = pickZ(), cands = shuffle([Z - 1, Z + 1, Z + 8, Z - 8, Z + 2, Z - 2, Z - 3].filter(z => z >= 1 && z <= 36 && z !== Z)).slice(0, 3), o = shuffle([Z, ...cands]);
+  return { k:'who', q:`Якому елементу відповідає електронна формула <b class="f">${fmt(conf(Z), Z > 20 && Math.random() < .5)}</b>?`, opts:o.map(z => `${EL[z][0]} — ${EL[z][1]}`), ri:o.indexOf(Z), right:`${EL[Z][0]} — ${EL[Z][1]}`,
+    sol:[`Сума електронів: ${Z} → елемент №${Z}.`] };
+}
+function gBlk() {
+  const Z = pickZ(), b = block(Z), o = ['s', 'p', 'd', 'f'];
+  return { k:'blk', q:`До якого типу (родини) належить <b>${EL[Z][1]}</b> (Z = ${Z})?`, opts:o.map(x => x + '-елемент'), ri:o.indexOf(b), right:b + '-елемент',
+    sol:[`${EL[Z][0]}: ${fmt(conf(Z))}.`, `Останнім заповнюється ${lastSub(Z)} → ${b}-елемент.`] };
+}
+function gUnp() {
+  const Z = pickZ(), c = conf(Z), u = unpaired(c);
+  return { k:'unp', nums:[0, 1, 2, 3, 4, 5, 6], q:`Скільки неспарених електронів в атомі <b>${G(Z)}</b> (Z = ${Z}) в основному стані?`, ans:u, right:String(u),
+    sol:[`${EL[Z][0]}: ${fmt(c)}.`, `Дивимось на незаповнені підрівні за правилом Гунда: ${WRITE.filter(s => c[s] && c[s] < CAP[s[1]]).map(s => s + sp(c[s])).join(', ') || 'усі заповнені'} → ${u}.`], fig:orbHTML(c) };
+}
+function gOut() {
+  const Z = pickZ(), n = outer(Z);
+  return { k:'out', nums:[1, 2, 3, 4, 5, 6, 7, 8], q:`Скільки електронів на зовнішньому енергетичному рівні атома <b>${G(Z)}</b> (Z = ${Z})?`, ans:n, right:String(n),
+    sol:[`${EL[Z][0]}: ${fmt(conf(Z))}.`, `Зовнішній рівень — ${period(Z)}-й: ${n} електрон(и).`, block(Z) === 'd' ? 'У d-елементів зовнішній — 4s, а d-підрівень належить передостанньому рівню.' : ''].filter(Boolean) };
+}
+const IONS = [[11, 1], [12, 2], [13, 3], [19, 1], [20, 2], [9, -1], [8, -2], [17, -1], [16, -2], [7, -3], [26, 2], [26, 3], [29, 2], [29, 1], [30, 2], [25, 2], [24, 3]];
+function gIon() {
+  const [Z, q] = pick(IONS), c = ionConf(Z, q), right = fmt(c, Z > 20);
+  const qs = (q > 0 ? '+' : '−') + (Math.abs(q) > 1 ? Math.abs(q) : '');
+  const sup = s => s.replace(/\+/g, '⁺').replace(/−/g, '⁻').replace(/\d/g, d => SUP[d]);
+  const w = new Set();
+  if (Z > 20 && q > 0) { const x = { ...conf(Z) }; let e = q; for (const s of ['3d', '4s']) while (e && x[s]) { x[s]--; e--; } for (const s in x) if (!x[s]) delete x[s]; w.add(fmt(x, true)); }
+  w.add(fmt(conf(Z), Z > 20)); w.add(fmt(ionConf(Z, -q > 0 ? -q : q + 1), Z > 20)); if (Z - q - 1 > 0) w.add(fmt(conf(Z - q - 1), Z > 20)); w.add(fmt(conf(Z + q > 0 ? Math.min(36, Z + q) : 1), Z > 20));
+  w.delete(right); for (const d of [1, -1, 2, -2, 3]) { if (w.size >= 3) break; const z2 = Z - q + d; if (z2 >= 1 && z2 <= 36) { const f = fmt(conf(z2), Z > 20); if (f !== right) w.add(f); } }
+  const o = shuffle([right, ...shuffle([...w]).slice(0, 3)]);
+  return { k:'ion', q:`Електронна формула йона <b class="f">${EL[Z][0]}${sup(qs)}</b>:`, opts:o, ri:o.indexOf(right), right,
+    sol:[`${EL[Z][0]} має ${Z} e⁻; йон ${EL[Z][0]}${sup(qs)} має ${Z - q} e⁻.`, q > 0 ? (Z > 20 ? 'Катіон d-елемента віддає спершу 4s-електрони, потім 3d.' : 'Катіон віддає електрони зовнішнього рівня.') : 'Аніон приймає електрони на незаповнений підрівень.', `${right}`] };
+}
+const GEN = { conf:gConf, who:gWho, blk:gBlk, unp:gUnp, out:gOut, ion:gIon };
+
+const okOf = t => t.nums ? t.a2 === t.ans : t.a2 === t.ri;
+const ansTxt = t => t.a2 == null ? '—' : t.nums ? String(t.a2) : t.opts[t.a2];
+const ansUI = t => t.nums ? `<div class="nb">${t.nums.map(v => `<button class="opt ${t.a2 === v ? 'sel' : ''}" data-v="${v}">${v}</button>`).join('')}</div>`
+  : `<div class="opts">${t.opts.map((o, i) => `<button class="opt ${t.a2 === i ? 'sel' : ''}" data-i="${i}"><span class="k">${LETTERS[i]}</span><span class="f">${o}</span></button>`).join('')}</div>`;
+return { GEN, KINDS, okOf, ansTxt, ansUI };
+})();
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwJt0FC8AbiZQi9ZByBeCdRuD8BOnVZMpK2fuoZ2KJNqt8k7bayhczqiv_50-ftWhumeA/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const plainT = h => { const d = document.createElement('div'); d.innerHTML = String(h).replace(/<sup>(.*?)<\/sup>/g, '($1)'); return d.textContent.replace(/\s+/g, ' ').trim(); };
+
+/* ---------- будова атома (генератор) ---------- */
+const NUC = [['Fe', 'Феруму', 26, 56], ['Cl', 'Хлору', 17, 35], ['Cl', 'Хлору', 17, 37], ['Na', 'Натрію', 11, 23], ['Ca', 'Кальцію', 20, 40], ['Cu', 'Купруму', 29, 64], ['Zn', 'Цинку', 30, 65], ['K', 'Калію', 19, 39], ['Br', 'Брому', 35, 80], ['Al', 'Алюмінію', 13, 27], ['S', 'Сульфуру', 16, 32], ['P', 'Фосфору', 15, 31], ['Mg', 'Магнію', 12, 24], ['Ag', 'Аргентуму', 47, 108], ['I', 'Йоду', 53, 127], ['C', 'Карбону', 6, 14], ['U', 'Урану', 92, 235], ['O', 'Оксигену', 8, 18]];
+const ATH = [
+ ['Ізотопи — це атоми одного елемента, які мають однакове число протонів, але різне число…', 'нейтронів', ['електронів', 'протонів', 'енергетичних рівнів'], 'Z однакове, N — різне, тому різні й масові числа.'],
+ ['Заряд ядра атома дорівнює…', 'порядковому номеру елемента', ['масовому числу', 'числу нейтронів', 'номеру періоду'], 'Z = число протонів = порядковий номер.'],
+ ['Число енергетичних рівнів в атомі дорівнює…', 'номеру періоду', ['номеру групи', 'порядковому номеру', 'числу нейтронів'], 'Наприклад, Na — 3-й період → 3 рівні.'],
+ ['Число електронів на зовнішньому рівні для елементів головних підгруп дорівнює…', 'номеру групи', ['номеру періоду', 'порядковому номеру', 'масовому числу'], 'Cl — VII група → 7 зовнішніх електронів.'],
+ ['Як змінюються металічні властивості в періоді зліва направо?', 'слабшають', ['посилюються', 'не змінюються', 'спершу слабшають, потім посилюються'], 'Заряд ядра росте, радіус зменшується — атом гірше віддає електрони.'],
+ ['Як змінюється радіус атома в головній підгрупі зверху вниз?', 'збільшується', ['зменшується', 'не змінюється', 'спершу зростає, потім зменшується'], 'Додається новий енергетичний рівень.'],
+];
+function gAtom() {
+  if (Math.random() < .35) { const [q, r, w, e] = pick(ATH), o = shuffle([r, ...w]); return { mod:'a', k:'ath', q, opts:o, ri:o.indexOf(r), right:r, sol:[e] }; }
+  const [s, g, Z, A] = pick(NUC), v = pick(['p', 'n', 'e', 'n', 'ion']);
+  if (v === 'ion') { const q = pick(s === 'Cl' || s === 'Br' || s === 'I' ? [-1] : s === 'S' || s === 'O' ? [-2] : s === 'P' ? [-3] : [1, 2, 3].filter(x => x <= 3).slice(0, s === 'Na' || s === 'K' || s === 'Ag' ? 1 : s === 'Al' ? 3 : 2)), e = Z - q;
+    const qs = q > 0 ? (q > 1 ? q : '') + '+' : (q < -1 ? -q : '') + '−';
+    return { mod:'a', k:'atom', num:1, q:`Скільки електронів у йоні <b class="f">${s}<sup>${qs}</sup></b> (Z = ${Z})?`, a:e, right:String(e), sol:[`Атом ${s} має ${Z} e⁻. ${q > 0 ? `Катіон віддав ${q}` : `Аніон прийняв ${-q}`}: ${Z} ${q > 0 ? '−' : '+'} ${Math.abs(q)} = ${e}.`] }; }
+  const ans = v === 'p' ? Z : v === 'e' ? Z : A - Z, w = { p:'протонів', n:'нейтронів', e:'електронів' }[v];
+  return { mod:'a', k:'atom', num:1, q:`Скільки ${w} в атомі ${g}-${A} (Z = ${Z})?`, a:ans, right:String(ans),
+    sol:[v === 'n' ? `N = A − Z = ${A} − ${Z} = ${ans}.` : `Число ${w} = Z = ${ans}.`] };
+}
+const AK = { atom:{ n:'Будова атома', c:'var(--c-prod)' }, ath:{ n:'Атом і періодична система', c:'var(--c-prod)' } };
+const numv = s => { const v = parseFloat(String(s ?? '').replace(',', '.').trim()); return isNaN(v) ? null : v; };
+
+/* ---------- спільний інтерфейс ---------- */
+const MOD = { o:OVR, e:EC };
+const kindOf = t => t.mod === 'a' ? AK[t.k] : MOD[t.mod].KINDS[t.k];
+const okOf = t => t.mod === 'a' ? (t.num ? numv(t.a2) === t.a : t.a2 === t.ri) : MOD[t.mod].okOf(t);
+const ansTxt = t => t.mod === 'a' ? (t.a2 == null || t.a2 === '' ? '—' : t.num ? String(t.a2) : t.opts[t.a2]) : MOD[t.mod].ansTxt(t);
+const ansUI = t => t.mod === 'a' ? (t.num ? `<div class="inrow"><input id="t-in" inputmode="numeric" autocomplete="off" placeholder="Відповідь — число" value="${esc(t.a2 ?? '')}"></div>`
+  : `<div class="opts">${t.opts.map((o, i) => `<button class="opt ${t.a2 === i ? 'sel' : ''}" data-i="${i}"><span class="k">${'АБВГ'[i]}</span><span>${o}</span></button>`).join('')}</div>`) : MOD[t.mod].ansUI(t);
+const done = x => x.k === 'bal' ? x.touched : x.a2 != null && x.a2 !== '';
+
+const PLAN = [['a', gAtom, 4], ['e', 'conf', 3], ['e', 'who', 1], ['e', 'blk', 1], ['e', 'unp', 2], ['e', 'out', 1], ['e', 'ion', 1],
+  ['o', 'so', 3], ['o', 'form', 1], ['o', 'rec', 1], ['o', 'proc', 2], ['o', 'role', 2], ['o', 'bal', 2]];
+function makeTest() {
+  const out = [], seen = new Set();
+  PLAN.forEach(([m, k, n]) => { let g = 0; while (n > 0 && g++ < 150) {
+    const t = m === 'a' ? k() : m === 'o' && k === 'bal' ? OVR.gBal(n === 2 ? 1 : 2, true) : MOD[m].GEN[k]();
+    t.mod = m; const key = t.q + (t.eq ? OVR.eqText(t.eq) : ''); if (seen.has(key)) continue; seen.add(key); t.a2 = null; out.push(t); n--; } });
+  return out;
+}
+const T = { phase:'start', name:'', cls:'', tasks:[], i:0, sent:'' };
+try { T.name = localStorage.getItem('nova_name') || ''; } catch (e) {}
+function render() {
+  const v = $('v-test');
+  if (T.phase === 'start') {
+    v.innerHTML = `<div class="card stack"><div><div class="eyebrow">Самостійна робота · 24 завдання · без підказок</div><h2 style="margin-top:4px">Будова атома, електронні конфігурації, ступінь окиснення, ОВР</h2></div>
+      <p>Тримай поруч таблицю Менделєєва і чернетку (кнопка внизу праворуч). Розбір побачиш після завершення. Результат прийде вчителю.</p>
+      <div class="row"><label class="field">Ім'я та прізвище<input id="t-name" value="${esc(T.name)}" autocomplete="name"></label><label class="field">Клас<input id="t-cls" value="${esc(T.cls)}" inputmode="numeric"></label></div>
+      <div class="err" id="t-err"></div><div class="actions"><button class="btn" id="t-go">Почати</button></div></div>`;
+    $('t-go').onclick = () => { T.name = $('t-name').value.trim(); T.cls = $('t-cls').value.trim();
+      if (!T.name) { $('t-err').textContent = "Впиши ім'я та прізвище."; return; }
+      try { localStorage.setItem('nova_name', T.name); } catch (e) {}
+      T.tasks = makeTest(); T.i = 0; T.phase = 'run'; render(); window.scrollTo({ top:0 }); };
+    return;
+  }
+  if (T.phase === 'run') {
+    const t = T.tasks[T.i], N = T.tasks.length, last = T.i === N - 1, K = kindOf(t);
+    v.innerHTML = `<div class="dots">${T.tasks.map((x, j) => `<button class="dot ${done(x) ? 'done' : ''} ${j === T.i ? 'cur' : ''}" data-j="${j}">${j + 1}</button>`).join('')}</div>
+      <div class="card task" style="--c:${K.c}"><div class="tline"><span class="tag">${K.n}</span><span class="count">${T.i + 1} / ${N}</span></div>
+      <div class="q">${t.q}</div>${ansUI(t)}
+      <div class="actions"><button class="btn ghost" id="t-prev" ${T.i ? '' : 'disabled'}>Назад</button>${last ? '<button class="btn" id="t-fin">Завершити</button>' : '<button class="btn" id="t-next">Далі</button>'}</div></div>`;
+    v.querySelectorAll('.dot').forEach(b => b.onclick = () => { T.i = +b.dataset.j; render(); });
+    if (t.k === 'bal') OVR.wireBal(v, t.c, () => { t.touched = true; render(); });
+    v.querySelectorAll('.opt').forEach(b => b.onclick = () => { t.a2 = b.dataset.v != null ? +b.dataset.v : +b.dataset.i; if (!last) T.i++; render(); });
+    const inp = $('t-in'); if (inp) { inp.oninput = () => t.a2 = inp.value; inp.onkeydown = e => { if (e.key === 'Enter' && !last) { T.i++; render(); } }; }
+    $('t-prev').onclick = () => { T.i--; render(); };
+    if ($('t-next')) $('t-next').onclick = () => { T.i++; render(); };
+    if ($('t-fin')) $('t-fin').onclick = () => {
+      const left = T.tasks.filter(x => !done(x)).length;
+      if (left && !T.warned) { T.warned = true; $('t-fin').textContent = `Без відповіді: ${left}. Все одно завершити`; return; }
+      T.phase = 'done'; render(); send(); window.scrollTo({ top:0 }); };
+    return;
+  }
+  const got = T.tasks.filter(okOf).length, N = T.tasks.length, mark = Math.max(1, Math.round(got / N * 12));
+  v.innerHTML = `<div class="card stack"><div class="eyebrow">${esc(T.name)}${T.cls ? ' · ' + esc(T.cls) + ' клас' : ''}</div><div class="score"><span class="big">${mark}</span><span class="of">з 12</span></div>
+    <div class="hint">Правильно ${got} з ${N}</div><div class="send ${T.sent || 'wait'}">${T.sent === 'ok' ? 'Результат надіслано вчителю.' : T.sent === 'fail' ? 'Не вдалося надіслати. <button class="btn ghost" id="t-resend">Ще раз</button>' : 'Надсилаю результат…'}</div></div>
+    <div class="card stack"><h2>Розбір</h2><ol class="review">${T.tasks.map((t, i) => { const ok = okOf(t);
+      return `<li class="${ok ? 'ok' : 'bad'}"><span class="m">${ok ? '✓' : '✗'}</span><div class="rb"><b>${i + 1}.</b> ${t.k === 'bal' ? 'Електронний баланс: ' + OVR.eqText(t.eq) : t.q}${ok ? '' : `<div class="yours">Твоя відповідь: ${esc(plainT(ansTxt(t)))}</div><div class="why">Правильно: <b class="f">${t.right}</b>${(t.sol || []).map(s => `<div>${s}</div>`).join('')}</div>`}</div></li>`; }).join('')}</ol></div>`;
+  if ($('t-resend')) $('t-resend').onclick = send;
+}
+function send() {
+  const got = T.tasks.filter(okOf).length, N = T.tasks.length;
+  const details = T.tasks.map((t, i) => { const ok = okOf(t), q = t.k === 'bal' ? 'Електронний баланс: ' + OVR.eqText(t.eq) : plainT(t.q);
+    return `${ok ? '✓' : '✗'} ${i + 1}. [${kindOf(t).n}] ${q}${ok ? '' : `\n     відповів: «${plainT(ansTxt(t))}» → правильно: «${plainT(t.right)}»`}`; }).join('\n');
+  T.sent = 'wait';
+  fetch(SHEET_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+    body: JSON.stringify({ name:T.name, cls:T.cls, topic:'СР: будова атома, електронні конфігурації, ступінь окиснення, ОВР', score:`${got}/${N}`, mark:Math.max(1, Math.round(got / N * 12)), details }) })
+    .then(() => { T.sent = 'ok'; if (T.phase === 'done') render(); }).catch(() => { T.sent = 'fail'; if (T.phase === 'done') render(); });
+}
+render();
+
+</script>
+
+<button class="draft-fab" id="draft-open" aria-expanded="false" aria-controls="draft">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z"/><path d="M14 7l3 3"/></svg>
+  Чернетка
+</button>
+<aside class="draft" id="draft" hidden aria-label="Чернетка">
+  <div class="draft-bar">
+    <span class="ttl">Чернетка</span>
+    <div class="draft-tools" role="group" aria-label="Інструменти">
+      <button class="dt" data-tool="ink" aria-pressed="true" aria-label="Ручка, основний колір" title="Ручка"><i style="background:var(--ink)"></i></button>
+      <button class="dt" data-tool="oh" aria-pressed="false" aria-label="Ручка, бірюзова" title="Бірюзова ручка"><i style="background:var(--oh)"></i></button>
+      <button class="dt" data-tool="bad" aria-pressed="false" aria-label="Ручка, червона" title="Червона ручка"><i style="background:var(--bad)"></i></button>
+      <button class="dt" data-tool="erase" aria-pressed="false" aria-label="Гумка" title="Гумка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4l4 4-9.5 9.5H6L3.5 15 13 5.5"/><path d="M9 20h11"/><path d="M8.5 10l5.5 5.5"/></svg></button>
+      <button class="dt" data-tool="hand" aria-pressed="false" aria-label="Рука: пересувати аркуш" title="Рука: пересувати аркуш (або затисни пробіл)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v8"/><path d="M14 12V6a1.5 1.5 0 0 1 3 0v8"/><path d="M8 13v-1.5a1.5 1.5 0 0 0-3 0V14a7 7 0 0 0 7 7h1a6 6 0 0 0 6-6v-3"/></svg></button>
+    </div>
+    <span class="sp"></span>
+    <button class="dt" id="draft-undo" aria-label="Скасувати останню лінію" title="Скасувати (Ctrl+Z)">↶</button>
+    <button class="dt" id="draft-clear" aria-label="Очистити чернетку" title="Очистити"></button>
+    <button class="dt" id="draft-close" aria-label="Закрити чернетку" title="Закрити (Esc)">✕</button>
+  </div>
+  <div class="draft-area" id="draft-area">
+    <canvas id="draft-canvas"></canvas>
+    <span class="draft-hint" id="draft-hint">Пиши пальцем, стилусом або мишкою. Масштаб — двома пальцями або Ctrl + колесо.</span>
+    <div class="zoombar" role="group" aria-label="Масштаб">
+      <button class="dt" id="zoom-out" aria-label="Віддалити" title="Віддалити">−</button>
+      <button class="dt zl" id="zoom-reset" aria-label="Скинути масштаб до 100 %" title="Скинути масштаб">100%</button>
+      <button class="dt" id="zoom-in" aria-label="Наблизити" title="Наблизити">+</button>
+    </div>
+    <div class="draft-msg" id="draft-msg" hidden>Чернетка не завантажилась: для неї потрібен інтернет. Онови сторінку, коли з'явиться зв'язок.</div>
+  </div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@5.1.3/dist/signature_pad.umd.min.js"></script>
+<script>
+/* ================= ЧЕРНЕТКА (signature_pad + масштаб) ================= */
+(() => {
+  const KEY = 'draft_spyrty';
+  const MIN_S = 0.25, MAX_S = 6;
+  const box = document.getElementById('draft'), openBtn = document.getElementById('draft-open');
+  const canvas = document.getElementById('draft-canvas'), area = document.getElementById('draft-area');
+  const msg = document.getElementById('draft-msg'), hint = document.getElementById('draft-hint');
+  const clearBtn = document.getElementById('draft-clear'), zl = document.getElementById('zoom-reset');
+  const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+  clearBtn.innerHTML = TRASH;
+  let pad = null, tool = 'ink', clearArm = null, dpr = 1, spaceHand = false;
+  const V = { s: 1, x: 0, y: 0 };          // екран = світ · s + (x, y)
+  const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim() || '#000';
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pad.toData())); } catch (e) {} };
+  const syncHint = () => { hint.hidden = !!pad && !pad.isEmpty(); };
+  const panMode = () => tool === 'hand' || spaceHand;
+  // signature_pad.off() вмикає прокрутку сторінки на холсті — повертаємо touch-action: none
+  const padOff = () => { pad.off(); canvas.style.touchAction = 'none'; };
+
+  // ---- вигляд ----
+  function applyCtx() { canvas.getContext('2d').setTransform(dpr * V.s, 0, 0, dpr * V.s, dpr * V.x, dpr * V.y); }
+  function penWidths() {
+    if (!pad) return;
+    const k = 1 / V.s;   // однакова товщина лінії на екрані за будь-якого масштабу
+    if (tool === 'erase') Object.assign(pad, { minWidth: 9 * k, maxWidth: 16 * k });
+    else Object.assign(pad, { minWidth: 0.8 * k, maxWidth: 2.6 * k });
+    pad.minDistance = 5 * k;
+  }
+  let raf = 0;
+  function redraw() {
+    area.style.backgroundSize = `${20 * V.s}px ${20 * V.s}px`;
+    area.style.backgroundPosition = `${V.x}px ${V.y}px`;
+    zl.textContent = Math.round(V.s * 100) + '%';
+    if (!pad) return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => { applyCtx(); pad.redraw(); });
+  }
+  function zoomAt(cx, cy, s2) {
+    s2 = Math.min(MAX_S, Math.max(MIN_S, s2));
+    const wx = (cx - V.x) / V.s, wy = (cy - V.y) / V.s;
+    V.s = s2; V.x = cx - wx * s2; V.y = cy - wy * s2;
+    penWidths(); redraw();
+  }
+  const center = () => { const r = area.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+
+  function setTool(t) {
+    tool = t;
+    box.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t));
+    area.classList.toggle('hand', panMode());
+    if (!pad) return;
+    if (t === 'erase') Object.assign(pad, { compositeOperation:'destination-out', penColor:'#000' });
+    else if (t !== 'hand') Object.assign(pad, { compositeOperation:'source-over', penColor: cssVar(t) });
+    penWidths();
+    panMode() ? padOff() : pad.on();
+  }
+  function fit() {
+    if (!pad) return;
+    const r = area.getBoundingClientRect();
+    dpr = Math.max(window.devicePixelRatio || 1, 1);
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    applyCtx(); pad.redraw();
+  }
+  function init() {
+    if (pad) return true;
+    if (!window.SignaturePad) { msg.hidden = false; hint.hidden = true; return false; }
+    pad = new SignaturePad(canvas, { backgroundColor:'rgba(0,0,0,0)', throttle:8 });
+    // точки — у координатах «світу», а не екрана
+    const mk = pad._createPoint.bind(pad);
+    pad._createPoint = (x, y, p) => { const pt = mk(x, y, p); pt.x = (pt.x - V.x) / V.s; pt.y = (pt.y - V.y) / V.s; return pt; };
+    // очищати завжди весь холст, незалежно від масштабу
+    const clr = pad.clear.bind(pad);
+    pad.clear = () => { const c = canvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); clr(); applyCtx(); };
+    setTool(tool);
+    try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(d)) pad.fromData(d); } catch (e) {}
+    pad.addEventListener('endStroke', () => { save(); syncHint(); });
+    new ResizeObserver(() => { if (!box.hidden) fit(); }).observe(area);
+    return true;
+  }
+
+  // ---- жести: два пальці — масштаб і зсув; «Рука» — зсув одним пальцем/мишкою ----
+  const ptrs = new Map();
+  let gesture = null, busy = false, beforeLen = 0;   // busy — жест триває, поки не піднято всі пальці
+  const local = e => { const r = area.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  function startGesture() {
+    busy = true;
+    const pts = [...ptrs.values()];
+    if (pts.length >= 2) {
+      const [a, b] = pts, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+      gesture = { kind:'pinch', d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s0: V.s, wx: (cx - V.x) / V.s, wy: (cy - V.y) / V.s };
+    } else gesture = { kind:'pan', px: pts[0][0], py: pts[0][1] };
+  }
+  area.addEventListener('pointerdown', e => {
+    if (!pad || e.target.closest('.zoombar')) return;
+    if (ptrs.size === 0) beforeLen = pad.toData().length;
+    ptrs.set(e.pointerId, local(e));
+    if (ptrs.size >= 2) {
+      // другий палець: скасовуємо лінію, яку встиг почати перший
+      padOff();
+      if (pad.toData().length > beforeLen) pad.fromData(pad.toData().slice(0, beforeLen));
+      e.stopPropagation(); startGesture();
+    } else if (panMode() || e.button === 1) {
+      e.preventDefault(); e.stopPropagation(); padOff(); area.classList.add('panning'); startGesture();
+    }
+    try { area.setPointerCapture(e.pointerId); } catch (_) {}
+  }, true);
+  area.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, local(e));
+    if (!gesture) return;
+    e.preventDefault();
+    const pts = [...ptrs.values()];
+    if (gesture.kind === 'pinch' && pts.length >= 2) {
+      const [a, b] = pts, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+      V.s = Math.min(MAX_S, Math.max(MIN_S, gesture.s0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / gesture.d0));
+      V.x = cx - gesture.wx * V.s; V.y = cy - gesture.wy * V.s;
+      redraw();
+    } else if (gesture.kind === 'pan') {
+      const [x, y] = pts[0];
+      V.x += x - gesture.px; V.y += y - gesture.py; gesture.px = x; gesture.py = y;
+      redraw();
+    }
+  });
+  const up = e => {
+    if (!ptrs.delete(e.pointerId)) return;
+    if (ptrs.size === 0) {
+      if (busy) { busy = false; gesture = null; area.classList.remove('panning'); penWidths(); if (!panMode()) pad.on(); }
+    } else if (gesture && gesture.kind === 'pinch') gesture = null;   // лишився один палець — не малюємо, поки не підніметься
+  };
+  area.addEventListener('pointerup', up);
+  area.addEventListener('pointercancel', up);
+  area.addEventListener('wheel', e => {
+    if (!pad) return;
+    e.preventDefault();
+    const [cx, cy] = local(e);
+    if (e.ctrlKey || e.metaKey) zoomAt(cx, cy, V.s * Math.exp(-e.deltaY * 0.01));   // щипок на тачпаді або Ctrl + колесо
+    else { V.x -= e.deltaX; V.y -= e.deltaY; redraw(); }
+  }, { passive:false });
+
+  document.getElementById('zoom-in').onclick = () => zoomAt(...center(), V.s * 1.25);
+  document.getElementById('zoom-out').onclick = () => zoomAt(...center(), V.s / 1.25);
+  zl.onclick = () => { V.s = 1; V.x = 0; V.y = 0; penWidths(); redraw(); };
+
+  // ---- відкрити / закрити ----
+  function open() {
+    box.hidden = false; openBtn.hidden = true; openBtn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('draft-on');
+    if (init()) { fit(); redraw(); syncHint(); }
+  }
+  function close() {
+    box.hidden = true; openBtn.hidden = false; openBtn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('draft-on'); openBtn.focus({ preventScroll:true });
+  }
+  function undo() { if (!pad) return; const d = pad.toData(); d.pop(); pad.fromData(d); save(); syncHint(); }
+
+  openBtn.onclick = open;
+  document.getElementById('draft-close').onclick = close;
+  document.getElementById('draft-undo').onclick = undo;
+  box.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+  clearBtn.onclick = () => {
+    if (!pad) return;
+    if (!clearArm) {   // друге натискання протягом 3 с — очищення
+      clearBtn.textContent = 'Точно?'; clearBtn.classList.add('warn');
+      clearArm = setTimeout(() => { clearArm = null; clearBtn.innerHTML = TRASH; clearBtn.classList.remove('warn'); }, 3000);
+      return;
+    }
+    clearTimeout(clearArm); clearArm = null; clearBtn.innerHTML = TRASH; clearBtn.classList.remove('warn');
+    pad.clear(); save(); syncHint();
+  };
+  document.addEventListener('keydown', e => {
+    if (box.hidden || e.target.closest('input')) return;
+    if (e.key === 'Escape') close();
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    else if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) { e.preventDefault(); zoomAt(...center(), V.s * 1.25); }
+    else if ((e.ctrlKey || e.metaKey) && e.key === '-') { e.preventDefault(); zoomAt(...center(), V.s / 1.25); }
+    else if (e.code === 'Space' && !spaceHand && !e.repeat && !e.target.closest('button')) { e.preventDefault(); spaceHand = true; setTool(tool); }
+  });
+  document.addEventListener('keyup', e => { if (e.code === 'Space' && spaceHand) { spaceHand = false; setTool(tool); } });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => setTool(tool));
+})();
+</script>
+
+</html>
