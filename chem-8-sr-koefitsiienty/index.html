@@ -352,6 +352,17 @@ demo();
 
 /* ---------- генератори ---------- */
 const KINDS = { bal:{ n:'Розстав коефіцієнти', c:'var(--c-stru)' }, atoms:{ n:'Порахуй атоми', c:'var(--c-nom)' }, mass:{ n:'Закон збереження маси', c:'var(--c-calc)' }, sum:{ n:'Сума коефіцієнтів', c:'var(--c-prop)' }, th:{ n:'Теорія', c:'var(--c-react)' } };
+const HR9 = [
+ [[['KMnO4', 'KI', 'H2SO4'], ['MnSO4', 'I2', 'K2SO4', 'H2O'], [2, 10, 8, 2, 5, 6, 8], 9], ['MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O │×2', '2I⁻ − 2e⁻ → I₂ │×5']],
+ [[['KMnO4', 'Na2SO3', 'H2SO4'], ['MnSO4', 'Na2SO4', 'K2SO4', 'H2O'], [2, 5, 3, 2, 5, 1, 3], 9], ['MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O │×2', 'SO₃²⁻ + H₂O − 2e⁻ → SO₄²⁻ + 2H⁺ │×5']],
+ [[['K2Cr2O7', 'KI', 'H2SO4'], ['Cr2(SO4)3', 'I2', 'K2SO4', 'H2O'], [1, 6, 7, 1, 3, 4, 7], 9], ['Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O │×1', '2I⁻ − 2e⁻ → I₂ │×3']],
+ [[['KMnO4', 'FeSO4', 'H2SO4'], ['Fe2(SO4)3', 'MnSO4', 'K2SO4', 'H2O'], [2, 10, 8, 5, 2, 1, 8], 9], ['MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O │×2', '2Fe²⁺ − 2e⁻ → 2Fe³⁺ │×5']],
+ [[['KMnO4', 'H2O2', 'H2SO4'], ['MnSO4', 'O2', 'K2SO4', 'H2O'], [2, 5, 3, 2, 5, 1, 8], 9], ['MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O │×2', 'H₂O₂ − 2e⁻ → O₂ + 2H⁺ │×5']],
+ [[['K2Cr2O7', 'H2S', 'H2SO4'], ['Cr2(SO4)3', 'S', 'K2SO4', 'H2O'], [1, 3, 4, 1, 3, 1, 7], 9], ['Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O │×1', 'H₂S − 2e⁻ → S + 2H⁺ │×3']],
+ [[['Cu', 'HNO3'], ['Cu(NO3)2', 'NO', 'H2O'], [3, 8, 3, 2, 4], 9], ['NO₃⁻ + 4H⁺ + 3e⁻ → NO + 2H₂O │×2', 'Cu − 2e⁻ → Cu²⁺ │×3']],
+];
+function gHR() { const [raw, half] = pick(HR9), e = eqObj(raw);
+  return { k:'bal', hr:1, eq:e, c:e.all.map(() => 1), q:'<b>Метод напівреакцій, кисле середовище.</b> Склади напівреакції окисника й відновника, зрівняй електрони і розстав коефіцієнти в молекулярному рівнянні.', right:eqText(e, e.ans), sol:[...half, `${eqText(e, e.ans)}.`] }; }
 function gBal(lvl, test) { const e = eqObj(pick(EQ.filter(x => (!lvl || x[3] === lvl) && (!test || x[2].some(v => v > 1))))); return { k:'bal', eq:e, c:e.all.map(() => 1), q:'Розстав коефіцієнти, щоб кількість атомів кожного елемента зрівнялась.', right:eqText(e, e.ans), sol:[`${eqText(e, e.ans)}.`] }; }
 const AF = ['H2SO4', 'Ca(NO3)2', 'Al2(SO4)3', 'Fe(OH)3', 'Na3PO4', 'C2H5OH', 'Ca3(PO4)2', 'Ba(NO3)2', 'CuSO4', 'Al(OH)3', 'H3PO4', 'Na2CO3', 'C6H12O6', 'K2MnO4', 'Mg(OH)2', 'Fe2O3'];
 function gAtoms() {
@@ -442,13 +453,14 @@ try { T.name = localStorage.getItem('nova_name') || ''; } catch (e) {}
 function makeTest() {
   const out = [], seen = new Set(), add = t => { const s = t.q + (t.eq ? eqText(t.eq) : ''); if (seen.has(s)) return false; seen.add(s); t.a2 = null; out.push(t); return true; };
   [1, 2, 2, 3, 3].forEach(l => { let g = 0; while (g++ < 50 && !add(gBal(l, true))); });
+  add(gHR());
   return out;
 }
 function renderTest() {
   const v = $('v-test');
   if (T.phase === 'start') {
-    v.innerHTML = `<div class="card stack"><div><div class="eyebrow">5 рівнянь · 5 балів · без підказок</div><h2 style="margin-top:4px">Розстав коефіцієнти</h2></div>
-      <p>5 рівнянь — від простого до складнішого. Кнопками + і − став коефіцієнти, поки атомів зліва і справа не стане порівну. Розбір побачиш після завершення. Результат прийде вчителю.</p>
+    v.innerHTML = `<div class="card stack"><div><div class="eyebrow">6 рівнянь · 6 балів · без підказок</div><h2 style="margin-top:4px">Розстав коефіцієнти</h2></div>
+      <p>5 рівнянь — від простого до складнішого, і 6-те — методом напівреакцій у кислому середовищі. Кнопками + і − став коефіцієнти, поки атомів зліва і справа не стане порівну. Розбір побачиш після завершення. Результат прийде вчителю.</p>
       <div class="row"><label class="field">Ім'я та прізвище<input id="t-name" value="${esc(T.name)}" autocomplete="name"></label><label class="field">Клас<input id="t-cls" value="${esc(T.cls)}" inputmode="numeric"></label></div>
       <div class="err" id="t-err"></div><div class="actions"><button class="btn" id="t-go">Почати тест</button></div></div>`;
     $('t-go').onclick = () => { T.name = $('t-name').value.trim(); T.cls = $('t-cls').value.trim();
