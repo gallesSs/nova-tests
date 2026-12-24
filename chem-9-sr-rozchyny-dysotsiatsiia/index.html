@@ -274,7 +274,7 @@ body{background-image:none}
 <div class="wrap">
   <header class="head">
     <div class="eyebrow">Хімія · 9 клас · Самостійна робота</div>
-    <div class="brand"><h1>Самостійна робота: розчини, реакції між класами</h1>
+    <div class="brand"><h1>Самостійна робота: масова частка, розчини, реакції між класами</h1>
       <svg class="flask" viewBox="0 0 100 120" role="img" aria-label="Колба"><path class="liq" d="M22 98 L38 68 L62 68 L78 98 Q80 108 70 108 L30 108 Q20 108 22 98 Z"/>
       <circle class="bub" cx="44" cy="96" r="4"/><circle class="bub" cx="56" cy="100" r="3"/><circle class="bub" cx="50" cy="92" r="2.5"/>
       <path class="glass" d="M40 12 L40 46 L16 98 Q12 112 28 112 L72 112 Q88 112 84 98 L60 46 L60 12 M34 12 L66 12"/></svg></div>
@@ -589,7 +589,7 @@ const TH = [
  ['В 1 моль якої речовини більше молекул: H₂O чи CO₂?', ['однаково — 6,02·10²³', 'у H₂O', 'у CO₂', 'залежить від маси'], '1 моль будь-якої речовини містить Nₐ частинок, хоча маси різні (18 г і 44 г).'],
  ['Що треба додати, щоб із CaCO₃ отримати CaCl₂?', ['HCl', 'NaCl', 'Cl₂', 'H₂O'], 'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑.'],
 ];
-function gTh() { const [q, o, e] = pick(TH); return choice('th', q, o[0], o.slice(1), [e]); }
+function gTh() { const [q, o, e] = pick(TH.filter(x => !/моль|Авогадро|кількість речовини/i.test(x[0] + x[1].join(' ')))); return choice('th', q, o[0], o.slice(1), [e]); }
 
 /* ---------- електролітична дисоціація ---------- */
 const DIS = [
@@ -664,7 +664,7 @@ function fb() {
 /* ---------- тест ---------- */
 const T = { phase:'start', name:'', cls:'', tasks:[], i:0, sent:'' };
 try { T.name = localStorage.getItem('nova_name') || ''; } catch (e) {}
-const TEST_PLAN = [['sol', 8], ['chReag', 4], ['chMiss', 3], ['chSum', 1], ['th', 3], ['n', 3], ['mix', 2]];
+const TEST_PLAN = [['sol', 7], ['wel', 5], ['chReag', 4], ['chMiss', 3], ['chSum', 1], ['th', 4]];
 function makeTest() {
   const out = [], seen = new Set();
   TEST_PLAN.forEach(([k, n]) => { let g = 0; while (n > 0 && g++ < 200) { const t = GEN[k](); if (seen.has(t.q)) continue; seen.add(t.q); t.a2 = null; out.push(t); n--; } });
@@ -713,7 +713,7 @@ function send() {
     return `${ok ? '✓' : '✗'} ${i + 1}. [${KINDS[t.k].n}] ${plain(t.q)}${ok ? '' : `\n     відповів: «${ansTxt(t)}» → правильно: «${plain(t.right)}»`}`; }).join('\n');
   T.sent = 'wait';
   fetch(SHEET_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
-    body: JSON.stringify({ name:T.name, cls:T.cls, topic:'СР: розчини, реакції між класами, кількість речовини', score:`${got}/${N}`, mark:Math.max(1, Math.round(got / N * 12)), details }) })
+    body: JSON.stringify({ name:T.name, cls:T.cls, topic:'СР: масова частка, розчини, реакції неорганічних сполук', score:`${got}/${N}`, mark:Math.max(1, Math.round(got / N * 12)), details }) })
     .then(() => { T.sent = 'ok'; if (T.phase === 'done') renderTest(); }).catch(() => { T.sent = 'fail'; if (T.phase === 'done') renderTest(); });
 }
 
