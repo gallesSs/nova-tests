@@ -589,7 +589,7 @@ const TH = [
  ['В 1 моль якої речовини більше молекул: H₂O чи CO₂?', ['однаково — 6,02·10²³', 'у H₂O', 'у CO₂', 'залежить від маси'], '1 моль будь-якої речовини містить Nₐ частинок, хоча маси різні (18 г і 44 г).'],
  ['Що треба додати, щоб із CaCO₃ отримати CaCl₂?', ['HCl', 'NaCl', 'Cl₂', 'H₂O'], 'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑.'],
 ];
-function gTh() { const [q, o, e] = pick(TH.filter(x => !/моль|Авогадро|кількість речовини/i.test(x[0] + x[1].join(' ')))); return choice('th', q, o[0], o.slice(1), [e]); }
+function gTh() { const [q, o, e] = pick(TH.filter(x => !/моль|Авогадро|кількість речовини|розчин|воду|води|масових часток/i.test(x[0] + x[1].join(' ')))); return choice('th', q, o[0], o.slice(1), [e]); }
 
 /* ---------- електролітична дисоціація ---------- */
 const DIS = [
@@ -664,7 +664,7 @@ function fb() {
 /* ---------- тест ---------- */
 const T = { phase:'start', name:'', cls:'', tasks:[], i:0, sent:'' };
 try { T.name = localStorage.getItem('nova_name') || ''; } catch (e) {}
-const TEST_PLAN = [['sol', 7], ['wel', 5], ['chReag', 4], ['chMiss', 3], ['chSum', 1], ['th', 4]];
+const TEST_PLAN = [['chReag', 6], ['chMiss', 5], ['chSum', 2], ['th', 4], ['sol', 4], ['wel', 3]];
 function makeTest() {
   const out = [], seen = new Set();
   TEST_PLAN.forEach(([k, n]) => { let g = 0; while (n > 0 && g++ < 200) { const t = GEN[k](); if (seen.has(t.q)) continue; seen.add(t.q); t.a2 = null; out.push(t); n--; } });
