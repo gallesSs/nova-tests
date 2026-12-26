@@ -258,8 +258,8 @@ code.i{font:600 .92em var(--mono);background:var(--js-bg);color:var(--ink);paddi
     <div class="card sec"><h2><span class="num">1</span>Змінні</h2>
 <pre class="code"><span class="k">let</span> age = <span class="n">14</span>;        <span class="c">// можна змінювати</span>
 age = <span class="n">15</span>;
-<span class="k">const</span> name = <span class="s">"Соня"</span>;  <span class="c">// не можна перепризначити</span>
-<span class="c">// name = "Єгор";  → помилка TypeError</span></pre>
+<span class="k">const</span> name = <span class="s">"Анна"</span>;  <span class="c">// не можна перепризначити</span>
+<span class="c">// name = "Максим";  → помилка TypeError</span></pre>
       <p><code class="i">let</code> — коли значення змінюватиметься, <code class="i">const</code> — коли ні. <code class="i">var</code> — старий спосіб, у новому коді не використовуємо. Ім'я змінної не може починатися з цифри; регістр важливий: <code class="i">age</code> і <code class="i">Age</code> — різні змінні.</p>
     </div>
     <div class="card sec"><h2><span class="num">2</span>Типи даних</h2>
@@ -490,7 +490,7 @@ function send() {
 /* ---------- задачі з нуля ---------- */
 const KT = [
  { f:'sum', lvl:'легко', t:'Сума двох чисел', d:'Напиши функцію <code class="i">sum(a, b)</code>, яка повертає суму двох чисел.', start:'function sum(a, b) {\n  \n}', tests:[[[2, 3], 5], [[-1, 1], 0], [[10, 25], 35]], hint:'return a + b;', sol:'function sum(a, b) {\n  return a + b;\n}' },
- { f:'greet', lvl:'легко', t:'Привітання', d:'Напиши <code class="i">greet(name)</code>, яка повертає рядок <code class="i">"Привіт, ІМ\'Я!"</code>. Наприклад, greet("Соня") → "Привіт, Соня!"', start:'function greet(name) {\n  \n}', tests:[[['Соня'], 'Привіт, Соня!'], [['Єгор'], 'Привіт, Єгор!']], hint:'Склей рядки через +: "Привіт, " + name + "!"', sol:'function greet(name) {\n  return "Привіт, " + name + "!";\n}' },
+ { f:'greet', lvl:'легко', t:'Привітання', d:'Напиши <code class="i">greet(name)</code>, яка повертає рядок <code class="i">"Привіт, ІМ\'Я!"</code>. Наприклад, greet("Анна") → "Привіт, Анна!"', start:'function greet(name) {\n  \n}', tests:[[['Анна'], 'Привіт, Анна!'], [['Максим'], 'Привіт, Максим!']], hint:'Склей рядки через +: "Привіт, " + name + "!"', sol:'function greet(name) {\n  return "Привіт, " + name + "!";\n}' },
  { f:'toF', lvl:'легко', t:'Цельсій → Фаренгейт', d:'Напиши <code class="i">toF(c)</code>: переводить температуру з °C у °F за формулою F = C · 9 / 5 + 32.', start:'function toF(c) {\n  \n}', tests:[[[0], 32], [[100], 212], [[-40], -40], [[25], 77]], hint:'return c * 9 / 5 + 32;', sol:'function toF(c) {\n  return c * 9 / 5 + 32;\n}' },
  { f:'isEven', lvl:'легко', t:'Парне чи ні', d:'Напиши <code class="i">isEven(n)</code>: повертає <code class="i">true</code>, якщо число парне, і <code class="i">false</code> — якщо ні.', start:'function isEven(n) {\n  \n}', tests:[[[4], true], [[7], false], [[0], true], [[-3], false]], hint:'Парне число ділиться на 2 без остачі: n % 2 === 0', sol:'function isEven(n) {\n  return n % 2 === 0;\n}' },
  { f:'max', lvl:'легко', t:'Більше з двох', d:'Напиши <code class="i">max(a, b)</code>, яка повертає більше з двох чисел. <b>Без</b> Math.max — через if.', start:'function max(a, b) {\n  \n}', tests:[[[3, 8], 8], [[10, 2], 10], [[5, 5], 5], [[-4, -9], -4]], hint:'if (a > b) return a; інакше return b;', sol:'function max(a, b) {\n  if (a > b) {\n    return a;\n  }\n  return b;\n}', ban:/Math\.max/ },
